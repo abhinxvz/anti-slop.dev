@@ -1,0 +1,16 @@
+{
+  "version": "0.1.0",
+  "status": "experimental-shadow-only",
+  "files": {
+    "OPERATOR-SPEC.md": "f868921bd125d2142b3219c704e669eb6aca5cd5da421ac2bdb4433032c3dc0b",
+    "README.md": "3372bf64530f01c7f43f452358e9f694cb831bce98c6bb9c440063837c16473b",
+    "deferred-candidates.json": "fa2211b0d0032cbe9a8ef9800258b3b6fc2ec8b5a95ee94dabdf2d7b8dabd255",
+    "fixtures.json": "67c09675b8d87c1629df24141f988b4938e054f4bb2185f19908e56f101af512",
+    "migration.json": "9739077be813e92ec2eeed25f590d8a8a51e83bc2064c7211294f9e3ee4c5a9b",
+    "poc-10.json": "c17b09ec652d5655453d333d66ceef3087a9e5b67313dbd365f25f7e2390f3d3",
+    "rule-pack.schema.json": "929bfc8cc409d436ea2302982fd1fbf829fd2b0fa9c770b68a43a51344d25da5",
+    "sources.json": "ccfe34ceb5c2e38d285e728e7b3d8a326faa000ebda7d49aa50004265a5484d5",
+    "validate.py": "ca01183e951afc78721c9e9c87b477887343f5cb1b4b6632ea17c39225b2b3b0",
+    "validation-report.json": "14904d520b5d5648c4b2d906d7dd24426618267ded461d3f74a1ece17192b044"
+  }
+}

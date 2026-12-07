@@ -1,0 +1,24 @@
+{
+  "engineSourceZipSha256": "22dd1250dbd1614143b0e726e8e8e837fed8284adb048e9515af95e5f7d9dd9d",
+  "node": "22.16.0",
+  "method": "Uploaded ENGINE-006B TypeScript transpiled in isolation; actual validator/compiler/matcher/visitor used; no SWC installed. Synthetic ASTs are approximations, not parser output.",
+  "validation": {
+    "compiled": 72,
+    "retainedSyntheticPassed": 120,
+    "oldSavedAstReplayPassed": 94,
+    "newSyntheticTests": 77,
+    "newSyntheticPassed": 77,
+    "newSyntheticFullPackParity": 77,
+    "errors": []
+  },
+  "freshSourceFixtures": 234,
+  "freshSourceStatus": "pending on user machine",
+  "fullVitestStatus": "not independently rerun",
+  "limitations": [
+    "Binding index is heuristic and may mis-handle uncommon scope constructs.",
+    "Comment index scans source and comment lists without charging every character/comparison to the operation budget; adversarial performance is unverified.",
+    "Parent/ancestor context refers to traversal anchor, not arbitrary at-path child; rules are authored accordingly.",
+    "Capture equality ignores span/ctxt, so equality of arbitrary expressions does not prove semantic equality. New capture rules use simple operands.",
+    "No measured precision, recall, or proof of AI authorship."
+  ]
+}

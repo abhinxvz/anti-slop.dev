@@ -47,7 +47,7 @@ function loadSwc(filePathHint?: string): SwcModule | null {
   return null;
 }
 
-function getParserConfig(filePath: string): ParserConfig {
+function getParserConfig(filePath: string): ParserConfig | null {
   const ext = path.extname(filePath).toLowerCase();
 
   switch (ext) {
@@ -65,9 +65,14 @@ function getParserConfig(filePath: string): ParserConfig {
     case '.js':
     case '.mjs':
     case '.cjs':
-    default:
       return { syntax: 'ecmascript', jsx: false, decorators: true, dynamicImport: true };
+    default:
+      return null;
   }
+}
+
+export function supportsDeterministicAst(filePath: string): boolean {
+  return getParserConfig(filePath) !== null;
 }
 
 /**
@@ -85,6 +90,12 @@ export function parseSource(source: string, filePath: string): ParseResult {
 
   try {
     const config = getParserConfig(filePath);
+    if (!config) {
+      return {
+        ast: null,
+        error: `Deterministic AST analysis supports JavaScript/TypeScript only; "${path.extname(filePath) || 'extensionless'}" requires AI-only or unsupported-language handling.`,
+      };
+    }
     const ast = swc.parseSync(source, {
       ...config,
       comments: false,

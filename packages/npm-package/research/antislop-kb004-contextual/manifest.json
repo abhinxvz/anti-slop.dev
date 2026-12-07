@@ -1,0 +1,24 @@
+{
+  "packId": "antislop-contextual-kb004",
+  "version": "0.3.0",
+  "rules": 72,
+  "sourceFixtures": 234,
+  "categoryCounts": {
+    "artifact": 5,
+    "logic": 60,
+    "component": 6,
+    "security": 1
+  },
+  "sha256": {
+    "README.md": "6914c701cd1d94f643c89293d539ab261a9dfe2d5b9c03b6b8604c29f4959e42",
+    "contextual-kb004.json": "edfc35ff69c19dd0cab6f93aa50a0425f0f1ec175a4c9c56174bc811560931e4",
+    "deferred-candidates.json": "14e98e29fc806f2480111eb0774c11d3a4e2a8a1288ce05fe389e588e951dbcb",
+    "fixtures.json": "4ef104dbb6d7bcfefe0b6b5fbd21ae285d1b9cd75555d98a4592615601f63fe9",
+    "migration-notes.json": "8d4712ca8ad4d5342a2f13acf919114545d4383ae1a4ec7f989f33aebe1a837d",
+    "research-map.json": "236726a280d5adebd1f0a78db91e144d9df77490f4b273103902e42e70ccd41e",
+    "source-references.json": "48584a0535e08da0f48379450344ab46493a9e949287ab2f4fbe65aa713c9a00",
+    "validation-report.json": "22ece8920a6967d0e11fb3e4254033fb111b6718747b9046a44708e0f65597e9",
+    "verify-kb004.cjs": "3f5a1bfc0a50cc8bf3eed136ab737ef1b605651fd77ee4bae048b40087b10947",
+    "verify-synthetic.cjs": "c3a83a8ea721d229856b6646b83d532e50cb73861701eb1138bde83d817fd176"
+  }
+}

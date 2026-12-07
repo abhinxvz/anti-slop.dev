@@ -3,43 +3,85 @@ import type { SlopIssue } from '@anti-slop/shared';
 import {
   visitAst,
   offsetToLineColumn,
-  getStatementRemovalRange,
+  tryGetStatementRemovalRange,
   type LineMap,
 } from '../ast/visitor';
 import type { SlopRule } from './index';
 import { randomUUID } from 'node:crypto';
 
+const CLI_FRAMEWORK_PACKAGES = new Set([
+  'commander',
+  'yargs',
+  'cac',
+  'meow',
+  'oclif',
+  'inquirer',
+  '@clack/prompts',
+]);
+
+const DEBUG_CONSOLE_METHODS = new Set(['log', 'debug', 'trace']);
+
+function isLegitimateCliOrLoggingModule(
+  ast: Module,
+  source: string,
+  filePath: string
+): boolean {
+  if (/^#!/.test(source.trimStart())) {
+    return true;
+  }
+
+  const normalized = filePath.replace(/\\/g, '/').toLowerCase();
+  if (
+    /(?:^|\/)(?:cli|bin|scripts?|log(?:ger|ging)?|reporters?|terminal|stdout)(?:\.[^/]+|\/|$)/.test(
+      normalized
+    )
+  ) {
+    return true;
+  }
+
+  for (const item of ast.body) {
+    if (
+      item.type === 'ImportDeclaration' &&
+      typeof item.source?.value === 'string' &&
+      CLI_FRAMEWORK_PACKAGES.has(item.source.value)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 /**
- * ARTIFACT-001: Detect console.log / console.warn / console.error / console.debug / console.info calls.
+ * ARTIFACT-001: Detect console debug calls (`console.log` / `console.debug` / `console.trace`)
+ * outside CLI/logger/reporter contexts. Never auto-removes statements because call arguments can
+ * execute side effects.
  */
 const consoleCallRule: SlopRule = {
   id: 'ARTIFACT-001',
   category: 'artifact',
   severity: 'warning',
-  description: 'Detect console.log and other console method calls',
+  description: 'Detect console debug calls while preserving legitimate logging, CLI output, and side effects',
 
-  check(ast: Module, _source: string, filePath: string, lineMap: LineMap): SlopIssue[] {
+  check(ast: Module, source: string, filePath: string, lineMap: LineMap): SlopIssue[] {
+    if (isLegitimateCliOrLoggingModule(ast, source, filePath)) {
+      return [];
+    }
+
     const issues: SlopIssue[] = [];
-    const consoleMethods = new Set(['log', 'warn', 'error', 'debug', 'info', 'trace']);
 
-    visitAst(ast, (node, parent) => {
+    visitAst(ast, (node) => {
       if (
         node.type === 'CallExpression' &&
         node.callee?.type === 'MemberExpression' &&
         node.callee.object?.type === 'Identifier' &&
         node.callee.object.value === 'console' &&
         node.callee.property?.type === 'Identifier' &&
-        consoleMethods.has(node.callee.property.value)
+        DEBUG_CONSOLE_METHODS.has(node.callee.property.value)
       ) {
         const method = node.callee.property.value;
         const loc = offsetToLineColumn(lineMap, node.span.start);
         const endLoc = offsetToLineColumn(lineMap, node.span.end);
-
-        // Only provide an auto-fix when this console.* call is a standalone ExpressionStatement
-        const fixSpan =
-          parent?.type === 'ExpressionStatement' && parent.span
-            ? getStatementRemovalRange(lineMap, parent.span)
-            : undefined;
 
         issues.push({
           id: randomUUID(),
@@ -49,7 +91,7 @@ const consoleCallRule: SlopRule = {
           source: 'ast',
           message: `console.${method}() call left in code`,
           explanation:
-            'Console statements are common AI-generated debugging artifacts. They should be removed or replaced with a proper logging framework before production.',
+            'Console debug statements left in application logic may expose internal state or clutter output. Automatic removal is disabled because call arguments may carry side effects.',
           location: {
             file: filePath,
             line: loc.line,
@@ -57,17 +99,7 @@ const consoleCallRule: SlopRule = {
             endLine: endLoc.line,
             endColumn: endLoc.column,
           },
-          remediationSuggestion: `Remove this console.${method}() call or replace it with a structured logger.`,
-          ...(fixSpan
-            ? {
-                fix: {
-                  start: fixSpan.start,
-                  end: fixSpan.end,
-                  replacement: '',
-                  title: `Remove console.${method}() statement`,
-                },
-              }
-            : {}),
+          remediationSuggestion: `Remove this console.${method}() call manually if debugging-only (preserve any side-effecting arguments), or replace it with a structured logger.`,
         });
       }
     });
@@ -92,7 +124,7 @@ const debuggerStatementRule: SlopRule = {
       if (node.type === 'DebuggerStatement') {
         const loc = offsetToLineColumn(lineMap, node.span.start);
         const endLoc = offsetToLineColumn(lineMap, node.span.end);
-        const fixSpan = getStatementRemovalRange(lineMap, node.span);
+        const fixSpan = tryGetStatementRemovalRange(lineMap, node.span);
 
         issues.push({
           id: randomUUID(),
@@ -111,12 +143,16 @@ const debuggerStatementRule: SlopRule = {
             endColumn: endLoc.column,
           },
           remediationSuggestion: 'Remove the debugger statement.',
-          fix: {
-            start: fixSpan.start,
-            end: fixSpan.end,
-            replacement: '',
-            title: 'Remove debugger statement',
-          },
+          ...(fixSpan
+            ? {
+                fix: {
+                  start: fixSpan.start,
+                  end: fixSpan.end,
+                  replacement: '',
+                  title: 'Remove debugger statement',
+                },
+              }
+            : {}),
         });
       }
     });
@@ -301,13 +337,15 @@ const unusedImportRule: SlopRule = {
         let fix;
         if (allUnused && !fixedDecls.has(binding.declarationNode)) {
           fixedDecls.add(binding.declarationNode);
-          const removal = getStatementRemovalRange(lineMap, binding.declarationNode.span);
-          fix = {
-            start: removal.start,
-            end: removal.end,
-            replacement: '',
-            title: `Remove unused import statement`,
-          };
+          const removal = tryGetStatementRemovalRange(lineMap, binding.declarationNode.span);
+          if (removal) {
+            fix = {
+              start: removal.start,
+              end: removal.end,
+              replacement: '',
+              title: `Remove unused import statement`,
+            };
+          }
         }
 
         issues.push({

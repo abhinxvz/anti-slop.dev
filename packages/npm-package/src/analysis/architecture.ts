@@ -75,9 +75,14 @@ export function detectArchitectureViolations(
         const relTarget = normalizePosix(path.relative(workspaceRoot, resolvedTargetAbs));
         targetRelForBoundary = relTarget;
 
-        const edges = graph.get(fromRel) || new Map<string, ExtractedImport>();
-        edges.set(relTarget, imp);
-        graph.set(fromRel, edges);
+        const isTypeOnly = Boolean(
+          (imp as ExtractedImport & { isTypeOnly?: boolean }).isTypeOnly
+        );
+        if (!isTypeOnly) {
+          const edges = graph.get(fromRel) || new Map<string, ExtractedImport>();
+          edges.set(relTarget, imp);
+          graph.set(fromRel, edges);
+        }
       }
     }
 

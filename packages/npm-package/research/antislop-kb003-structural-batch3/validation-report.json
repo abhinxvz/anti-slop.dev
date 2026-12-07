@@ -1,0 +1,15 @@
+{
+  "rules": 36,
+  "newRules": 6,
+  "syntheticFixtures": 123,
+  "syntheticPassed": 123,
+  "schemaValidation": "PASS",
+  "loaderAndCompiler": "PASS",
+  "nodeVersion": "22.16.0",
+  "previousRulesUnchanged": true,
+  "previousFixturesUnchanged": true,
+  "freshSwc": "pending user execution",
+  "fullPackParity": "pending user execution",
+  "realWorldPrecision": "not measured",
+  "productionActivation": false
+}

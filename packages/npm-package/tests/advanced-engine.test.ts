@@ -105,13 +105,15 @@ describe('Artifact, Logic & Deterministic Auto-Fix', () => {
     expect(ruleIds.has('LOGIC-003')).toBe(true);
     expect(ruleIds.has('LOGIC-005')).toBe(true);
 
+    expect(res.issues.find((i) => i.ruleId === 'ARTIFACT-001')?.fix).toBeUndefined();
+
     const edits = res.issues.flatMap((i) => (i.fix ? [i.fix] : []));
-    expect(edits.length).toBe(4);
+    expect(edits.length).toBe(3);
 
     const { updatedSource, appliedCount } = applyEditsToSource(code, edits);
-    expect(appliedCount).toBe(4);
+    expect(appliedCount).toBe(3);
     expect(updatedSource).not.toContain('unusedHelper');
-    expect(updatedSource).not.toContain('console.log');
+    expect(updatedSource).toContain('console.log');
     expect(updatedSource).not.toContain('debugger');
     expect(updatedSource).not.toContain('const dead = 42');
     expect(updatedSource).toContain('return counter + 1;');
@@ -205,6 +207,37 @@ describe('Cross-File Clone Detection & Hallucinated Imports', () => {
         )
       );
       expect(jsonReport.score.slopIndex).toBe(pipeline.score.slopIndex);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('resolves sibling package imports declared by npm workspaces', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antislop-workspace-import-'));
+    try {
+      const appDir = path.join(tmpDir, 'packages', 'app');
+      const sharedDir = path.join(tmpDir, 'packages', 'shared');
+      fs.mkdirSync(appDir, { recursive: true });
+      fs.mkdirSync(sharedDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(tmpDir, 'package.json'),
+        JSON.stringify({ name: 'workspace-root', private: true, workspaces: ['packages/*'] })
+      );
+      fs.writeFileSync(
+        path.join(appDir, 'package.json'),
+        JSON.stringify({ name: '@test/app', version: '1.0.0' })
+      );
+      fs.writeFileSync(
+        path.join(sharedDir, 'package.json'),
+        JSON.stringify({ name: '@test/shared', version: '1.0.0' })
+      );
+      fs.writeFileSync(
+        path.join(appDir, 'index.ts'),
+        `import type { SharedType } from '@test/shared';\nexport const value: SharedType = {};\n`
+      );
+
+      const pipeline = await runScanPipeline({ targetPath: appDir, concurrency: 1 });
+      expect(pipeline.issues.filter((issue) => issue.ruleId === 'ARTIFACT-004')).toEqual([]);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

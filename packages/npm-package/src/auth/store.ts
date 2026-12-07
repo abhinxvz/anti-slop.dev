@@ -4,10 +4,22 @@ import path from 'node:path';
 import type { StoredAuthSession } from '@anti-slop/shared';
 
 export function getAuthDirPath(): string {
+  const fileOverride = process.env.ANTISLOP_AUTH_FILE?.trim();
+  if (fileOverride) {
+    return path.dirname(path.resolve(fileOverride));
+  }
+  const homeOverride = process.env.ANTISLOP_HOME?.trim();
+  if (homeOverride) {
+    return path.resolve(homeOverride);
+  }
   return path.join(os.homedir(), '.antislop');
 }
 
 export function getAuthFilePath(): string {
+  const fileOverride = process.env.ANTISLOP_AUTH_FILE?.trim();
+  if (fileOverride) {
+    return path.resolve(fileOverride);
+  }
   return path.join(getAuthDirPath(), 'auth.json');
 }
 

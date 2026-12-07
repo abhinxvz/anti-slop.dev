@@ -1,0 +1,569 @@
+{
+  "note": "Research archive only; not a loadable rule pack. Each excluded rule missed its kb004-1 positive fresh-source fixture (expected 1, actual 0). Exact cause unconfirmed; no expectations changed.",
+  "rules": [
+    {
+      "id": "LOGIC-031",
+      "name": "self-assignment-identifier",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "AssignmentExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "operator"
+            ],
+            "match": {
+              "op": "eq",
+              "value": "="
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "lhs",
+              "match": {
+                "op": "kind",
+                "is": "Identifier"
+              }
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "matchesCapture",
+              "name": "lhs"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Identifier assigned to itself.",
+      "explanation": "The assignment may be redundant or conceal a wrong right-hand variable.",
+      "remediationSuggestion": "Review the intended value; do not remove without checking semantics.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-self-assign.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-034",
+      "name": "undocumented-empty-statement",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "EmptyStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "parent",
+            "match": {
+              "op": "kind",
+              "is": "BlockStatement"
+            }
+          },
+          {
+            "op": "not",
+            "of": {
+              "op": "hasComment",
+              "position": "any"
+            }
+          }
+        ]
+      },
+      "message": "Standalone empty statement inside a block.",
+      "explanation": "An isolated semicolon can be a leftover placeholder.",
+      "remediationSuggestion": "Check whether the empty statement is intentional.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-extra-semi.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-037",
+      "name": "empty-function-declaration",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "FunctionDeclaration",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Function body is empty and undocumented.",
+      "explanation": "Empty functions may be placeholders, but some callbacks deliberately do nothing.",
+      "remediationSuggestion": "Check the intended behavior; implement or document it.",
+      "limitations": [
+        "Empty block only; intentional no-op callbacks, hooks and interface implementations can be valid. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-function.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-038",
+      "name": "empty-arrow-function",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ArrowFunctionExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Function body is empty and undocumented.",
+      "explanation": "Empty functions may be placeholders, but some callbacks deliberately do nothing.",
+      "remediationSuggestion": "Check the intended behavior; implement or document it.",
+      "limitations": [
+        "Empty block only; intentional no-op callbacks, hooks and interface implementations can be valid. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-function.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-039",
+      "name": "empty-function-expression",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "FunctionExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Function body is empty and undocumented.",
+      "explanation": "Empty functions may be placeholders, but some callbacks deliberately do nothing.",
+      "remediationSuggestion": "Check the intended behavior; implement or document it.",
+      "limitations": [
+        "Empty block only; intentional no-op callbacks, hooks and interface implementations can be valid. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-function.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-048",
+      "name": "constructor-return-value",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ReturnStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "parent",
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "BlockStatement"
+                },
+                {
+                  "op": "parent",
+                  "match": {
+                    "op": "kind",
+                    "is": "Constructor"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "not",
+            "of": {
+              "op": "at",
+              "path": [
+                "argument"
+              ],
+              "match": {
+                "op": "eq",
+                "value": null
+              }
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "argument"
+            ],
+            "match": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "kind",
+                  "is": "ObjectExpression"
+                },
+                {
+                  "op": "kind",
+                  "is": "ArrayExpression"
+                },
+                {
+                  "op": "kind",
+                  "is": "NumericLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "StringLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "BooleanLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "NullLiteral"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Constructor directly returns an explicit value.",
+      "explanation": "Returning a value from a constructor can replace the created object or be ignored, depending on the value and class.",
+      "remediationSuggestion": "Check whether construction is intended to return another object.",
+      "limitations": [
+        "Direct statement in class constructor body only. Factory-like constructors may intentionally return objects."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constructor-return.js"
+      ],
+      "autofix": false
+    }
+  ],
+  "fixtures": [
+    {
+      "ruleId": "LOGIC-031",
+      "caseId": "kb004-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "let x = 1; x = x;",
+      "expectedSourceFindings": 1,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-031",
+      "caseId": "kb004-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "let x = 1; x = y;",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-031",
+      "caseId": "kb004-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "obj.x = obj.x;",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-034",
+      "caseId": "kb004-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "function f(){ ; }",
+      "expectedSourceFindings": 1,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-034",
+      "caseId": "kb004-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "function f(){ work(); }",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-034",
+      "caseId": "kb004-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "for (;;) ;",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-037",
+      "caseId": "kb004-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "function pending() {}",
+      "expectedSourceFindings": 1,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-037",
+      "caseId": "kb004-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "function ready(){ return 1; }",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-037",
+      "caseId": "kb004-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "function noop(){ /* intentional */ }",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-038",
+      "caseId": "kb004-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const callback = () => {};",
+      "expectedSourceFindings": 1,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-038",
+      "caseId": "kb004-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const callback = () => 1;",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-038",
+      "caseId": "kb004-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const callback = () => { /* deliberate no-op */ };",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-039",
+      "caseId": "kb004-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const cb = function() {};",
+      "expectedSourceFindings": 1,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-039",
+      "caseId": "kb004-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const cb = function(){ work(); };",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-039",
+      "caseId": "kb004-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const cb = function(){ /* intentional */ };",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-048",
+      "caseId": "kb004-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "class C { constructor(){ return {}; } }",
+      "expectedSourceFindings": 1,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-048",
+      "caseId": "kb004-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "class C { constructor(){ return; } }",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    },
+    {
+      "ruleId": "LOGIC-048",
+      "caseId": "kb004-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "function f(){ return {}; }",
+      "expectedSourceFindings": 0,
+      "note": "Independently authored source fixture; fresh SWC verification pending."
+    }
+  ]
+}

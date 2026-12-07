@@ -37,6 +37,10 @@ export const ruleRegistry: SlopRule[] = [
   ...tailwindRules,
 ];
 
+export interface ExecuteRulesOptions {
+  readonly excludedRuleIds?: ReadonlySet<string>;
+}
+
 /**
  * Execute all registered rules against an AST and return merged issues.
  * Respects inline `// antislop-ignore` or `// antislop-ignore RULE-ID` suppressions
@@ -46,9 +50,11 @@ export function executeRules(
   ast: Module,
   source: string,
   filePath: string,
-  lineMap: LineMap
+  lineMap: LineMap,
+  options?: ExecuteRulesOptions
 ): SlopIssue[] {
   const issues: SlopIssue[] = [];
+  const excluded = options?.excludedRuleIds;
   const lines = source.split('\n');
 
   const isSuppressed = (issue: SlopIssue): boolean => {
@@ -67,6 +73,9 @@ export function executeRules(
   };
 
   for (const rule of ruleRegistry) {
+    if (excluded?.has(rule.id)) {
+      continue;
+    }
     try {
       const ruleIssues = rule.check(ast, source, filePath, lineMap);
       for (const issue of ruleIssues) {

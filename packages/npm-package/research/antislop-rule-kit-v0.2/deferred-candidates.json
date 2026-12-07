@@ -1,0 +1,93 @@
+{
+  "note": "Research priorities only, not executable rules and not the unavailable 64-candidate catalogue.",
+  "candidates": [
+    {
+      "name": "unused binding",
+      "requires": [
+        "scope"
+      ],
+      "reason": "Account for references, exports, destructuring, types and writes."
+    },
+    {
+      "name": "shadowed binding",
+      "requires": [
+        "scope"
+      ],
+      "reason": "Resolve lexical scope, declarations and intentional shadowing."
+    },
+    {
+      "name": "block scope misuse",
+      "requires": [
+        "scope",
+        "control-flow"
+      ],
+      "reason": "Distinguish declaration hoisting and read-before-initialization."
+    },
+    {
+      "name": "sequence expression",
+      "requires": [
+        "parent",
+        "tokens"
+      ],
+      "reason": "Exclude accepted for-loop and intentional parenthesized idioms."
+    },
+    {
+      "name": "redundant catch rethrow",
+      "requires": [
+        "scope"
+      ],
+      "reason": "Confirm binding identity, avoid changes to surrounding control flow."
+    },
+    {
+      "name": "path traversal",
+      "requires": [
+        "scope",
+        "dataflow"
+      ],
+      "reason": "Resolve actual sink, untrusted input and sanitization; no vulnerability claim from path.join alone."
+    },
+    {
+      "name": "dynamic eval",
+      "requires": [
+        "scope"
+      ],
+      "reason": "Distinguish global eval from local binding."
+    },
+    {
+      "name": "floating promise",
+      "requires": [
+        "types"
+      ],
+      "reason": "Resolve thenable types and handled promises."
+    },
+    {
+      "name": "missing JSX key",
+      "requires": [
+        "context"
+      ],
+      "reason": "Resolve returned JSX, iterator forms and fragments."
+    },
+    {
+      "name": "index key",
+      "requires": [
+        "scope",
+        "context"
+      ],
+      "reason": "Identify the actual callback index binding."
+    },
+    {
+      "name": "incorrect algorithm",
+      "requires": [
+        "unsupported"
+      ],
+      "reason": "Needs requirements and semantic validation."
+    },
+    {
+      "name": "missing feature",
+      "requires": [
+        "unsupported"
+      ],
+      "reason": "Cannot reliably infer absent requirements from syntax."
+    }
+  ]
+}

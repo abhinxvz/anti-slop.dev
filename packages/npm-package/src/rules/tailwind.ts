@@ -3,7 +3,7 @@ import type { SlopIssue } from '@anti-slop/shared';
 import {
   visitAst,
   offsetToLineColumn,
-  swcSpanToCharRange,
+  trySwcSpanToCharRange,
   type LineMap,
 } from '../ast/visitor';
 import type { SlopRule } from './index';
@@ -208,8 +208,8 @@ const duplicateTailwindRule: SlopRule = {
       if (duplicates.length > 0) {
         const loc = offsetToLineColumn(lineMap, attr.attrNode.span.start);
         const endLoc = offsetToLineColumn(lineMap, attr.attrNode.span.end);
-        const valueRange = swcSpanToCharRange(lineMap, attr.valueNode.span);
-        const rawLiteral = source.slice(valueRange.start, valueRange.end);
+        const valueRange = trySwcSpanToCharRange(lineMap, attr.valueNode.span);
+        const rawLiteral = valueRange ? source.slice(valueRange.start, valueRange.end) : '';
         const quote = rawLiteral.startsWith("'") ? "'" : '"';
 
         issues.push({
@@ -229,7 +229,7 @@ const duplicateTailwindRule: SlopRule = {
             endColumn: endLoc.column,
           },
           remediationSuggestion: 'Remove duplicate class names.',
-          ...(attr.isStringLiteral
+          ...(attr.isStringLiteral && valueRange
             ? {
                 fix: {
                   start: valueRange.start,

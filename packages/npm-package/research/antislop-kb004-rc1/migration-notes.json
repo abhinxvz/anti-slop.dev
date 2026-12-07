@@ -1,0 +1,37 @@
+{
+  "activation": "shadow-only",
+  "priorRules": 36,
+  "addedRules": 30,
+  "modifiedPriorRule": "LOGIC-002",
+  "overlaps": [
+    {
+      "candidate": "ARTIFACT-008",
+      "legacy": "ARTIFACT-006",
+      "policy": "Compare binding-aware and legacy findings before migration; never count both."
+    },
+    {
+      "candidate": "SECURITY-005",
+      "legacy": "SECURITY-002",
+      "policy": "Partial overlap for new Function; not a replacement for the whole legacy rule; do not activate separately."
+    },
+    {
+      "candidate": "REACT-010",
+      "otherCandidate": "REACT-006",
+      "policy": "A void element with children prop may match both; consolidate diagnostics before activation."
+    },
+    {
+      "candidate": "TS-011",
+      "otherCandidate": "TS-002",
+      "policy": "Specific non-null-before-nullish advisory overlaps general non-null assertion."
+    }
+  ],
+  "promoteOnlyAfter": "Fresh SWC fixtures, real-world review and separate migration decision. No change to production scoring, fixes or gate.",
+  "quarantinedRuleIds": [
+    "LOGIC-031",
+    "LOGIC-034",
+    "LOGIC-037",
+    "LOGIC-038",
+    "LOGIC-039",
+    "LOGIC-048"
+  ]
+}

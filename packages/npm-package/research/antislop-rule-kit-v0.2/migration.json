@@ -1,0 +1,129 @@
+{
+  "baseline": "README documented IDs; current registry severity, fixes, counts and suppressions require runtime parity tests",
+  "rules": [
+    {
+      "ruleId": "ARTIFACT-001",
+      "strategy": "context/global policy",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARTIFACT-002",
+      "strategy": "POC shadow parity",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARTIFACT-003",
+      "strategy": "literal and comment policy",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARTIFACT-004",
+      "strategy": "retain import audit",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARTIFACT-005",
+      "strategy": "retain clone detector",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARTIFACT-006",
+      "strategy": "scope/binding provider",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "LOGIC-001",
+      "strategy": "POC shadow parity",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "LOGIC-002",
+      "strategy": "POC shadow parity; comment policy pending",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "LOGIC-003",
+      "strategy": "control-flow provider",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "LOGIC-004",
+      "strategy": "retain complexity analyzer",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "LOGIC-005",
+      "strategy": "comment/token provider",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "SECURITY-001",
+      "strategy": "retain specialized secret analyzer",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "SECURITY-002",
+      "strategy": "scope + call context; retain existing",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "SECURITY-003",
+      "strategy": "sink context/dataflow; retain existing",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "SECURITY-004",
+      "strategy": "split behavior only after compatibility review",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "TAILWIND-001",
+      "strategy": "retain utility knowledge analyzer",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "TAILWIND-002",
+      "strategy": "retain utility knowledge analyzer",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "REACT-001",
+      "strategy": "context-aware JSX candidate",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "REACT-002",
+      "strategy": "iterator/JSX context",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "REACT-003",
+      "strategy": "callback binding identity",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "REACT-004",
+      "strategy": "hook binding/context",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARCH-001",
+      "strategy": "retain dependency graph",
+      "productionBehavior": "unchanged until approved migration"
+    },
+    {
+      "ruleId": "ARCH-002",
+      "strategy": "retain layer boundary analysis",
+      "productionBehavior": "unchanged until approved migration"
+    }
+  ],
+  "proposedIds": [
+    "LOGIC-006",
+    "LOGIC-007",
+    "REACT-005",
+    "TS-001",
+    "TS-002",
+    "LOGIC-008",
+    "LOGIC-009"
+  ]
+}

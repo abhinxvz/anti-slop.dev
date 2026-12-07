@@ -6,7 +6,7 @@ import { Copy, Check, Terminal, ArrowRight } from "lucide-react";
 
 export default function InstallRow() {
   const [copied, setCopied] = useState(false);
-  const command = "npm i -g antislop";
+  const command = "npm i -g @sahil390/antislop-dev";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(command);

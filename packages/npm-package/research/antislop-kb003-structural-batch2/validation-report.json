@@ -1,0 +1,12 @@
+{
+  "schemaValidation": "PASS",
+  "rules": 30,
+  "preservedRules": 22,
+  "newRules": 8,
+  "syntheticFixtures": 98,
+  "syntheticPassed": 98,
+  "freshSource": "PENDING for cumulative batch 2; user reported batch 1 67/67",
+  "fullPackParity": "PENDING for cumulative batch 2; user reported batch 1 67/67",
+  "testRuntime": "Node 22.16.0 Linux, isolated transpiled uploaded ENGINE-005 compiler and visitor",
+  "productionReady": false
+}

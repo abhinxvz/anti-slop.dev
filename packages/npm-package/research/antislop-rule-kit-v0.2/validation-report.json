@@ -1,0 +1,22 @@
+{
+  "schema": "pass",
+  "rules": 10,
+  "syntheticFixturesPassed": 31,
+  "invalidPacksRejected": [
+    "unknown operator",
+    "unknown version",
+    "unknown field",
+    "unsafe path",
+    "autofix enabled",
+    "default enabled",
+    "unsupported capability"
+  ],
+  "semanticEdgeAssertionsPassed": 4,
+  "actualSWC": "not run",
+  "sourceCodeFixtures": "31/31 reported by ENGINE-001 on v0.1; v0.2 replay only",
+  "productionEngine": "not implemented",
+  "savedAstReplayPassed": 94,
+  "freshSWCParse": false,
+  "engine001EvidenceSha256": "01b5e9f24a3476ce691280671d3c5a1a4d5845af5881f6b0c5b65c828c5fdba0",
+  "changedExpectations": 7
+}

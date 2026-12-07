@@ -3,7 +3,7 @@ import type { SlopIssue } from '@anti-slop/shared';
 import {
   visitAst,
   offsetToLineColumn,
-  getStatementRemovalRange,
+  tryGetStatementRemovalRange,
   type LineMap,
 } from '../ast/visitor';
 import type { SlopRule } from './index';
@@ -214,7 +214,7 @@ const unreachableCodeRule: SlopRule = {
 
           const loc = offsetToLineColumn(lineMap, stmt.span.start);
           const endLoc = offsetToLineColumn(lineMap, stmt.span.end);
-          const fixSpan = getStatementRemovalRange(lineMap, stmt.span);
+          const fixSpan = tryGetStatementRemovalRange(lineMap, stmt.span);
 
           issues.push({
             id: randomUUID(),
@@ -233,12 +233,16 @@ const unreachableCodeRule: SlopRule = {
               endColumn: endLoc.column,
             },
             remediationSuggestion: 'Remove the unreachable statement.',
-            fix: {
-              start: fixSpan.start,
-              end: fixSpan.end,
-              replacement: '',
-              title: 'Remove unreachable code',
-            },
+            ...(fixSpan
+              ? {
+                  fix: {
+                    start: fixSpan.start,
+                    end: fixSpan.end,
+                    replacement: '',
+                    title: 'Remove unreachable code',
+                  },
+                }
+              : {}),
           });
           break;
         }

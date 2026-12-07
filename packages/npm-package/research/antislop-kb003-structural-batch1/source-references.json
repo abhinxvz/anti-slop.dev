@@ -1,0 +1,62 @@
+{
+  "ESLINT:lib/rules/no-unsafe-negation.js": {
+    "archive": "eslint-main.zip",
+    "path": "eslint-main/lib/rules/no-unsafe-negation.js",
+    "sha256": "0c03570f34148eea96e0d6d79ba756c56b59c4f15f4cfc1780272f98522235d9",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "ESLINT:lib/rules/no-compare-neg-zero.js": {
+    "archive": "eslint-main.zip",
+    "path": "eslint-main/lib/rules/no-compare-neg-zero.js",
+    "sha256": "b76cfcb8d4ccab14a551c787aac27b92c999db25745e118a38296b7a8eaca039",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "ESLINT:lib/rules/no-constant-condition.js": {
+    "archive": "eslint-main.zip",
+    "path": "eslint-main/lib/rules/no-constant-condition.js",
+    "sha256": "80a4e43e959a395931ed7f76dfaaccc134168336d9bc3e958a7da3801f2eac62",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "ESLINT:lib/rules/no-cond-assign.js": {
+    "archive": "eslint-main.zip",
+    "path": "eslint-main/lib/rules/no-cond-assign.js",
+    "sha256": "9b4b5edf9b3dfb81479a605075c1aa4c4bb27d71d6ffee3f730ead3fc4356ac6",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "ESLINT:lib/rules/no-empty-pattern.js": {
+    "archive": "eslint-main.zip",
+    "path": "eslint-main/lib/rules/no-empty-pattern.js",
+    "sha256": "f86cd0f6734e8aa3118665da5814da21db6919dcd817a0e22571d1315219cd67",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "TS_ESLINT:packages/eslint-plugin/src/rules/no-duplicate-enum-values.ts": {
+    "archive": "typescript-eslint-main.zip",
+    "path": "typescript-eslint-main/packages/eslint-plugin/src/rules/no-duplicate-enum-values.ts",
+    "sha256": "2f4460bd93d33cb5d808c8c23221063847d3b6a44434c1aa56c4b8971c8f1f44",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "TS_ESLINT:packages/eslint-plugin/src/rules/no-empty-interface.ts": {
+    "archive": "typescript-eslint-main.zip",
+    "path": "typescript-eslint-main/packages/eslint-plugin/src/rules/no-empty-interface.ts",
+    "sha256": "6a6db123508021d1f16a38ce40ff95ad3b1f0e557b79f94b34cdc95678919b2d",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "TS_ESLINT:packages/eslint-plugin/src/rules/no-unnecessary-type-constraint.ts": {
+    "archive": "typescript-eslint-main.zip",
+    "path": "typescript-eslint-main/packages/eslint-plugin/src/rules/no-unnecessary-type-constraint.ts",
+    "sha256": "3f1f59ff23feebd5751add5d7afb84994b6256aab895d43ca0116388b4f6a552",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "REACT_ESLINT:lib/rules/no-children-prop.js": {
+    "archive": "eslint-plugin-react-master.zip",
+    "path": "eslint-plugin-react-master/lib/rules/no-children-prop.js",
+    "sha256": "acf8fe636fa3acf3c144b4609b9f65947f492fc270bcbbbbfe020d7e37e7f4af",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  },
+  "REACT_ESLINT:lib/rules/no-string-refs.js": {
+    "archive": "eslint-plugin-react-master.zip",
+    "path": "eslint-plugin-react-master/lib/rules/no-string-refs.js",
+    "sha256": "125edbd67e2f7f9ca847a90079ae37180d223430fb8508d527fad30d294953fb",
+    "role": "Rule concept and limitations; independently authored SWC predicates and examples, no upstream implementation copied."
+  }
+}

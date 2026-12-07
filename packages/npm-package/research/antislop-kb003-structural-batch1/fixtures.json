@@ -1,0 +1,1579 @@
+{
+  "fixtureVersion": "0.1.0",
+  "note": "Synthetic nodes are manually authored, not SWC snapshots. Source finding counts are expectations to verify with actual SWC in Antigravity. Execute isolated rule only.",
+  "fixtures": [
+    {
+      "ruleId": "ARTIFACT-002",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "debugger;",
+      "syntheticNode": {
+        "type": "DebuggerStatement"
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "ARTIFACT-002",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const s = \"debugger\";",
+      "syntheticNode": {
+        "type": "StringLiteral",
+        "value": "debugger"
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "ARTIFACT-002",
+      "caseId": "comment",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "// debugger;\nconst x = 1;",
+      "syntheticNode": {
+        "type": "VariableDeclaration"
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-001",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = a ? (b ? 1 : 2) : 3;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "flag"
+        },
+        "consequent": {
+          "type": "ParenthesisExpression",
+          "expression": {
+            "type": "ConditionalExpression",
+            "test": {
+              "type": "Identifier",
+              "value": "flag"
+            },
+            "consequent": {
+              "type": "NumericLiteral",
+              "value": 1
+            },
+            "alternate": {
+              "type": "NumericLiteral",
+              "value": 2
+            }
+          }
+        },
+        "alternate": {
+          "type": "NumericLiteral",
+          "value": 3
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-001",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = a ? 1 : 2;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "flag"
+        },
+        "consequent": {
+          "type": "NumericLiteral",
+          "value": 1
+        },
+        "alternate": {
+          "type": "NumericLiteral",
+          "value": 2
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-001",
+      "caseId": "alternate",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = a ? 1 : b ? 2 : 3;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "flag"
+        },
+        "consequent": {
+          "type": "NumericLiteral",
+          "value": 1
+        },
+        "alternate": {
+          "type": "ConditionalExpression",
+          "test": {
+            "type": "Identifier",
+            "value": "flag"
+          },
+          "consequent": {
+            "type": "NumericLiteral",
+            "value": 2
+          },
+          "alternate": {
+            "type": "NumericLiteral",
+            "value": 3
+          }
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-002",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "try { run(); } catch (e) {}",
+      "syntheticNode": {
+        "type": "CatchClause",
+        "body": {
+          "type": "BlockStatement",
+          "stmts": []
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-002",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "try { run(); } catch (e) { throw e; }",
+      "syntheticNode": {
+        "type": "CatchClause",
+        "body": {
+          "type": "BlockStatement",
+          "stmts": [
+            {
+              "type": "ThrowStatement",
+              "argument": {
+                "type": "Identifier",
+                "value": "e"
+              }
+            }
+          ]
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-002",
+      "caseId": "comment-known-limitation",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "try { run(); } catch { /* intentionally ignored */ }",
+      "syntheticNode": {
+        "type": "CatchClause",
+        "body": {
+          "type": "BlockStatement",
+          "stmts": []
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Known limitation; must not be enabled by default."
+    },
+    {
+      "ruleId": "LOGIC-006",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = flag ? true : false;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "flag"
+        },
+        "consequent": {
+          "type": "BooleanLiteral",
+          "value": true
+        },
+        "alternate": {
+          "type": "BooleanLiteral",
+          "value": false
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-006",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = flag ? 1 : 0;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "flag"
+        },
+        "consequent": {
+          "type": "NumericLiteral",
+          "value": 1
+        },
+        "alternate": {
+          "type": "NumericLiteral",
+          "value": 0
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-006",
+      "caseId": "inverse",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = flag ? false : true;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "flag"
+        },
+        "consequent": {
+          "type": "BooleanLiteral",
+          "value": false
+        },
+        "alternate": {
+          "type": "BooleanLiteral",
+          "value": true
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-007",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "switch(x){case 1: break; case 1: break;}",
+      "syntheticNode": {
+        "type": "SwitchStatement",
+        "cases": [
+          {
+            "type": "SwitchCase",
+            "test": {
+              "type": "NumericLiteral",
+              "value": 1
+            },
+            "consequent": []
+          },
+          {
+            "type": "SwitchCase",
+            "test": {
+              "type": "NumericLiteral",
+              "value": 1
+            },
+            "consequent": []
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-007",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "switch(x){case 1: break; case \"1\": break; default: break;}",
+      "syntheticNode": {
+        "type": "SwitchStatement",
+        "cases": [
+          {
+            "type": "SwitchCase",
+            "test": {
+              "type": "NumericLiteral",
+              "value": 1
+            },
+            "consequent": []
+          },
+          {
+            "type": "SwitchCase",
+            "test": {
+              "type": "StringLiteral",
+              "value": "1"
+            },
+            "consequent": []
+          },
+          {
+            "type": "SwitchCase",
+            "test": null,
+            "consequent": []
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-007",
+      "caseId": "string",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "switch(x){case \"a\": break; case \"a\": break;}",
+      "syntheticNode": {
+        "type": "SwitchStatement",
+        "cases": [
+          {
+            "type": "SwitchCase",
+            "test": {
+              "type": "StringLiteral",
+              "value": "a"
+            },
+            "consequent": []
+          },
+          {
+            "type": "SwitchCase",
+            "test": {
+              "type": "StringLiteral",
+              "value": "a"
+            },
+            "consequent": []
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "REACT-005",
+      "caseId": "positive",
+      "language": "jsx",
+      "filePath": "fixture.jsx",
+      "source": "const el = <Button disabled disabled={false} />;",
+      "syntheticNode": {
+        "type": "JSXOpeningElement",
+        "attributes": [
+          {
+            "type": "JSXAttribute",
+            "name": {
+              "type": "Identifier",
+              "value": "disabled"
+            }
+          },
+          {
+            "type": "JSXAttribute",
+            "name": {
+              "type": "Identifier",
+              "value": "disabled"
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "REACT-005",
+      "caseId": "negative",
+      "language": "jsx",
+      "filePath": "fixture.jsx",
+      "source": "const el = <Button disabled title=\"x\" />;",
+      "syntheticNode": {
+        "type": "JSXOpeningElement",
+        "attributes": [
+          {
+            "type": "JSXAttribute",
+            "name": {
+              "type": "Identifier",
+              "value": "disabled"
+            }
+          },
+          {
+            "type": "JSXAttribute",
+            "name": {
+              "type": "Identifier",
+              "value": "title"
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "REACT-005",
+      "caseId": "spread",
+      "language": "jsx",
+      "filePath": "fixture.jsx",
+      "source": "const el = <Button {...props} title=\"x\" />;",
+      "syntheticNode": {
+        "type": "JSXOpeningElement",
+        "attributes": [
+          {
+            "type": "SpreadElement",
+            "arguments": {
+              "type": "Identifier",
+              "value": "props"
+            }
+          },
+          {
+            "type": "JSXAttribute",
+            "name": {
+              "type": "Identifier",
+              "value": "title"
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "TS-001",
+      "caseId": "positive",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "let x: any;",
+      "syntheticNode": {
+        "type": "TsKeywordType",
+        "kind": "any"
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "TS-001",
+      "caseId": "negative",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "let x: unknown;",
+      "syntheticNode": {
+        "type": "TsKeywordType",
+        "kind": "unknown"
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "TS-001",
+      "caseId": "string",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "const x = \"any\";",
+      "syntheticNode": {
+        "type": "StringLiteral",
+        "value": "any"
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "TS-002",
+      "caseId": "positive",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "const x = value!;",
+      "syntheticNode": {
+        "type": "TsNonNullExpression",
+        "expression": {
+          "type": "Identifier",
+          "value": "value"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "TS-002",
+      "caseId": "negative",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "const x = !value;",
+      "syntheticNode": {
+        "type": "UnaryExpression",
+        "operator": "!",
+        "argument": {
+          "type": "Identifier",
+          "value": "value"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "TS-002",
+      "caseId": "optional",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "const x = value?.name;",
+      "syntheticNode": {
+        "type": "OptionalChainingExpression"
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-008",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = {a:1,a:2};",
+      "syntheticNode": {
+        "type": "ObjectExpression",
+        "properties": [
+          {
+            "type": "KeyValueProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "a"
+            },
+            "value": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          {
+            "type": "KeyValueProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "a"
+            },
+            "value": {
+              "type": "NumericLiteral",
+              "value": 2
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-008",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = {a:1,b:2};",
+      "syntheticNode": {
+        "type": "ObjectExpression",
+        "properties": [
+          {
+            "type": "KeyValueProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "a"
+            },
+            "value": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          {
+            "type": "KeyValueProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "b"
+            },
+            "value": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-008",
+      "caseId": "accessor",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = {get a(){return 1},set a(v){}};",
+      "syntheticNode": {
+        "type": "ObjectExpression",
+        "properties": [
+          {
+            "type": "GetterProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "a"
+            }
+          },
+          {
+            "type": "SetterProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "a"
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-008",
+      "caseId": "mixed-key",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = {a:1,\"a\":2};",
+      "syntheticNode": {
+        "type": "ObjectExpression",
+        "properties": [
+          {
+            "type": "KeyValueProperty",
+            "key": {
+              "type": "Identifier",
+              "value": "a"
+            },
+            "value": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          {
+            "type": "KeyValueProperty",
+            "key": {
+              "type": "StringLiteral",
+              "value": "a"
+            },
+            "value": {
+              "type": "NumericLiteral",
+              "value": 2
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-009",
+      "caseId": "positive",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = [1,,3];",
+      "syntheticNode": {
+        "type": "ArrayExpression",
+        "elements": [
+          {
+            "expression": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          null,
+          {
+            "expression": {
+              "type": "NumericLiteral",
+              "value": 3
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-009",
+      "caseId": "negative",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = [1,undefined,3];",
+      "syntheticNode": {
+        "type": "ArrayExpression",
+        "elements": [
+          {
+            "expression": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          {
+            "expression": {
+              "type": "Identifier",
+              "value": "undefined"
+            }
+          },
+          {
+            "expression": {
+              "type": "NumericLiteral",
+              "value": 3
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-009",
+      "caseId": "trailing-comma",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = [1,];",
+      "syntheticNode": {
+        "type": "ArrayExpression",
+        "elements": [
+          {
+            "expression": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": ""
+    },
+    {
+      "ruleId": "LOGIC-010",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = !key in obj;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "in",
+        "left": {
+          "type": "UnaryExpression",
+          "operator": "!",
+          "argument": {
+            "type": "Identifier",
+            "value": "key"
+          }
+        },
+        "right": {
+          "type": "Identifier",
+          "value": "obj"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-010",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = !item instanceof C;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "instanceof",
+        "left": {
+          "type": "UnaryExpression",
+          "operator": "!",
+          "argument": {
+            "type": "Identifier",
+            "value": "item"
+          }
+        },
+        "right": {
+          "type": "Identifier",
+          "value": "C"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-010",
+      "caseId": "batch1-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = (!key) in obj;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "in",
+        "left": {
+          "type": "ParenthesisExpression",
+          "expression": {
+            "type": "UnaryExpression",
+            "operator": "!",
+            "argument": {
+              "type": "Identifier",
+              "value": "key"
+            }
+          }
+        },
+        "right": {
+          "type": "Identifier",
+          "value": "obj"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-010",
+      "caseId": "batch1-4",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = !(key in obj);",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "in",
+        "left": {
+          "type": "Identifier",
+          "value": "key"
+        },
+        "right": {
+          "type": "Identifier",
+          "value": "obj"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-011",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = x === -0;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "===",
+        "left": {
+          "type": "Identifier",
+          "value": "x"
+        },
+        "right": {
+          "type": "UnaryExpression",
+          "operator": "-",
+          "argument": {
+            "type": "NumericLiteral",
+            "value": 0
+          }
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-011",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = (-0) < x;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "<",
+        "left": {
+          "type": "ParenthesisExpression",
+          "expression": {
+            "type": "UnaryExpression",
+            "operator": "-",
+            "argument": {
+              "type": "NumericLiteral",
+              "value": 0
+            }
+          }
+        },
+        "right": {
+          "type": "Identifier",
+          "value": "x"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-011",
+      "caseId": "batch1-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = x === 0;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "===",
+        "left": {
+          "type": "Identifier",
+          "value": "x"
+        },
+        "right": {
+          "type": "NumericLiteral",
+          "value": 0
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-011",
+      "caseId": "batch1-4",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const b = x + -0;",
+      "syntheticNode": {
+        "type": "BinaryExpression",
+        "operator": "+",
+        "left": {
+          "type": "Identifier",
+          "value": "x"
+        },
+        "right": {
+          "type": "UnaryExpression",
+          "operator": "-",
+          "argument": {
+            "type": "NumericLiteral",
+            "value": 0
+          }
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-012",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "if (true) run();",
+      "syntheticNode": {
+        "type": "IfStatement",
+        "test": {
+          "type": "BooleanLiteral",
+          "value": true
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-012",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "if ((false)) run();",
+      "syntheticNode": {
+        "type": "IfStatement",
+        "test": {
+          "type": "ParenthesisExpression",
+          "expression": {
+            "type": "BooleanLiteral",
+            "value": false
+          }
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-012",
+      "caseId": "batch1-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "if (ready) run();",
+      "syntheticNode": {
+        "type": "IfStatement",
+        "test": {
+          "type": "Identifier",
+          "value": "ready"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-013",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "if (x = y) run();",
+      "syntheticNode": {
+        "type": "IfStatement",
+        "test": {
+          "type": "AssignmentExpression",
+          "operator": "=",
+          "left": {
+            "type": "Identifier",
+            "value": "x"
+          },
+          "right": {
+            "type": "Identifier",
+            "value": "y"
+          }
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-013",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "if ((x = y)) run();",
+      "syntheticNode": {
+        "type": "IfStatement",
+        "test": {
+          "type": "ParenthesisExpression",
+          "expression": {
+            "type": "AssignmentExpression",
+            "operator": "=",
+            "left": {
+              "type": "Identifier",
+              "value": "x"
+            },
+            "right": {
+              "type": "Identifier",
+              "value": "y"
+            }
+          }
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-013",
+      "caseId": "batch1-3",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "if (x === y) run();",
+      "syntheticNode": {
+        "type": "IfStatement",
+        "test": {
+          "type": "BinaryExpression",
+          "operator": "===",
+          "left": {
+            "type": "Identifier",
+            "value": "x"
+          },
+          "right": {
+            "type": "Identifier",
+            "value": "y"
+          }
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-014",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const {} = obj;",
+      "syntheticNode": {
+        "type": "ObjectPattern",
+        "properties": []
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-014",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const {x} = obj;",
+      "syntheticNode": {
+        "type": "ObjectPattern",
+        "properties": [
+          {
+            "type": "Identifier",
+            "value": "x"
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-015",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const [] = arr;",
+      "syntheticNode": {
+        "type": "ArrayPattern",
+        "elements": []
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-015",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const [x] = arr;",
+      "syntheticNode": {
+        "type": "ArrayPattern",
+        "elements": [
+          {
+            "type": "Identifier",
+            "value": "x"
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-016",
+      "caseId": "batch1-1",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = false ? a : b;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "BooleanLiteral",
+          "value": false
+        },
+        "consequent": {
+          "type": "Identifier",
+          "value": "a"
+        },
+        "alternate": {
+          "type": "Identifier",
+          "value": "b"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "LOGIC-016",
+      "caseId": "batch1-2",
+      "language": "js",
+      "filePath": "fixture.js",
+      "source": "const x = ready ? a : b;",
+      "syntheticNode": {
+        "type": "ConditionalExpression",
+        "test": {
+          "type": "Identifier",
+          "value": "ready"
+        },
+        "consequent": {
+          "type": "Identifier",
+          "value": "a"
+        },
+        "alternate": {
+          "type": "Identifier",
+          "value": "b"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-003",
+      "caseId": "batch1-1",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "enum E { A = 1, B = 1 }",
+      "syntheticNode": {
+        "type": "TsEnumDeclaration",
+        "members": [
+          {
+            "type": "TsEnumMember",
+            "init": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          {
+            "type": "TsEnumMember",
+            "init": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-003",
+      "caseId": "batch1-2",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "enum E { A = \"a\", B = \"a\" }",
+      "syntheticNode": {
+        "type": "TsEnumDeclaration",
+        "members": [
+          {
+            "type": "TsEnumMember",
+            "init": {
+              "type": "StringLiteral",
+              "value": "a"
+            }
+          },
+          {
+            "type": "TsEnumMember",
+            "init": {
+              "type": "StringLiteral",
+              "value": "a"
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-003",
+      "caseId": "batch1-3",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "enum E { A = 1, B = \"1\" }",
+      "syntheticNode": {
+        "type": "TsEnumDeclaration",
+        "members": [
+          {
+            "type": "TsEnumMember",
+            "init": {
+              "type": "NumericLiteral",
+              "value": 1
+            }
+          },
+          {
+            "type": "TsEnumMember",
+            "init": {
+              "type": "StringLiteral",
+              "value": "1"
+            }
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-003",
+      "caseId": "batch1-4",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "enum E { A, B }",
+      "syntheticNode": {
+        "type": "TsEnumDeclaration",
+        "members": [
+          {
+            "type": "TsEnumMember",
+            "init": null
+          },
+          {
+            "type": "TsEnumMember",
+            "init": null
+          }
+        ]
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-004",
+      "caseId": "batch1-1",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "interface Empty {}",
+      "syntheticNode": {
+        "type": "TsInterfaceDeclaration",
+        "extends": [],
+        "body": {
+          "type": "TsInterfaceBody",
+          "body": []
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-004",
+      "caseId": "batch1-2",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "interface X extends Base {}",
+      "syntheticNode": {
+        "type": "TsInterfaceDeclaration",
+        "extends": [
+          {
+            "type": "TsExpressionWithTypeArguments"
+          }
+        ],
+        "body": {
+          "type": "TsInterfaceBody",
+          "body": []
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-004",
+      "caseId": "batch1-3",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "interface X { x: string }",
+      "syntheticNode": {
+        "type": "TsInterfaceDeclaration",
+        "extends": [],
+        "body": {
+          "type": "TsInterfaceBody",
+          "body": [
+            {
+              "type": "TsPropertySignature"
+            }
+          ]
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-005",
+      "caseId": "batch1-1",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "function f<T extends unknown>(x: T): T { return x; }",
+      "syntheticNode": {
+        "type": "TsTypeParameter",
+        "constraint": {
+          "type": "TsKeywordType",
+          "kind": "unknown"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-005",
+      "caseId": "batch1-2",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "function f<T extends any>(x: T): T { return x; }",
+      "syntheticNode": {
+        "type": "TsTypeParameter",
+        "constraint": {
+          "type": "TsKeywordType",
+          "kind": "any"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-005",
+      "caseId": "batch1-3",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "function f<T extends string>(x: T): T { return x; }",
+      "syntheticNode": {
+        "type": "TsTypeParameter",
+        "constraint": {
+          "type": "TsKeywordType",
+          "kind": "string"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "TS-005",
+      "caseId": "batch1-4",
+      "language": "ts",
+      "filePath": "fixture.ts",
+      "source": "function f<T>(x: T): T { return x; }",
+      "syntheticNode": {
+        "type": "TsTypeParameter",
+        "constraint": null
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "REACT-006",
+      "caseId": "batch1-1",
+      "language": "jsx",
+      "filePath": "fixture.jsx",
+      "source": "const el = <Box children=\"x\" />;",
+      "syntheticNode": {
+        "type": "JSXAttribute",
+        "name": {
+          "type": "Identifier",
+          "value": "children"
+        },
+        "value": {
+          "type": "StringLiteral",
+          "value": "x"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "REACT-006",
+      "caseId": "batch1-2",
+      "language": "jsx",
+      "filePath": "fixture.jsx",
+      "source": "const el = <Box title=\"x\" />;",
+      "syntheticNode": {
+        "type": "JSXAttribute",
+        "name": {
+          "type": "Identifier",
+          "value": "title"
+        },
+        "value": {
+          "type": "StringLiteral",
+          "value": "x"
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "REACT-007",
+      "caseId": "batch1-1",
+      "language": "jsx",
+      "filePath": "fixture.jsx",
+      "source": "const el = <div ref=\"legacy\" />;",
+      "syntheticNode": {
+        "type": "JSXAttribute",
+        "name": {
+          "type": "Identifier",
+          "value": "ref"
+        },
+        "value": {
+          "type": "StringLiteral",
+          "value": "legacy"
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "REACT-007",
+      "caseId": "batch1-2",
+      "language": "tsx",
+      "filePath": "fixture.tsx",
+      "source": "const el = <div ref={\"legacy\"} />;",
+      "syntheticNode": {
+        "type": "JSXAttribute",
+        "name": {
+          "type": "Identifier",
+          "value": "ref"
+        },
+        "value": {
+          "type": "JSXExpressionContainer",
+          "expression": {
+            "type": "StringLiteral",
+            "value": "legacy"
+          }
+        }
+      },
+      "expectedAnchorMatch": true,
+      "expectedSourceFindings": 1,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    },
+    {
+      "ruleId": "REACT-007",
+      "caseId": "batch1-3",
+      "language": "tsx",
+      "filePath": "fixture.tsx",
+      "source": "const el = <div ref={refObj} />;",
+      "syntheticNode": {
+        "type": "JSXAttribute",
+        "name": {
+          "type": "Identifier",
+          "value": "ref"
+        },
+        "value": {
+          "type": "JSXExpressionContainer",
+          "expression": {
+            "type": "Identifier",
+            "value": "refObj"
+          }
+        }
+      },
+      "expectedAnchorMatch": false,
+      "expectedSourceFindings": 0,
+      "note": "Authored fixture; synthetic AST is not a captured SWC parse. Fresh parser verification required."
+    }
+  ]
+}

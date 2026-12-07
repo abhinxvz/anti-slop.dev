@@ -1,0 +1,31 @@
+{
+  "priorUserReportedVerification": {
+    "rules": 72,
+    "fixtures": 234,
+    "freshSourcePassed": 228,
+    "fullPackParityPassed": 234,
+    "failedRuleIds": [
+      "LOGIC-031",
+      "LOGIC-034",
+      "LOGIC-037",
+      "LOGIC-038",
+      "LOGIC-039",
+      "LOGIC-048"
+    ]
+  },
+  "rc1": {
+    "rules": 66,
+    "fixtures": 216,
+    "quarantinedRules": 6,
+    "quarantinedFixtures": 18,
+    "freshSourceStatus": "pending rerun",
+    "originalPredicatesChanged": 0,
+    "retainedFixtureExpectationsChanged": 0,
+    "localLoadCompilePassed": 66
+  },
+  "limitations": [
+    "All rules remain shadow-only, experimental and default disabled. Fixture passes do not establish real-world precision.",
+    "Failure cause not independently confirmed: fresh SWC unavailable in review environment.",
+    "Original 72-rule pack preserved. No engine changes."
+  ]
+}

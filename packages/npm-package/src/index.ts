@@ -15,10 +15,23 @@ import {
   aggregateCodebaseMetrics,
   computeSlopScore,
 } from './analysis/metrics';
+import {
+  DEFAULT_LIBRARY_REPLACED_LEGACY_RULE_IDS,
+  DEFAULT_PRODUCTION_DECLARATIVE_RULE_IDS,
+  DEFAULT_RUNTIME_BUDGET_LIMITS,
+  compileRulePack,
+  evaluateCompiledRulePack,
+  loadBundledDefaultKnowledgeRulePack,
+  resolveRuleLanguage,
+  selectRulePackRules,
+  type CompiledRulePack,
+} from './knowledge';
 
 export * from './discovery';
 export * from './workers';
 export * from './orchestrator';
+export * from './validation';
+export * from './ai';
 export * from './utils/logger';
 export * from './ast/parser';
 export * from './ast/visitor';
@@ -30,6 +43,7 @@ export * from './analysis/architecture';
 export * from './analysis/git-diff';
 export * from './analysis/gate';
 export * from './analysis/metrics';
+export * from './analysis/coverage';
 export * from './fixer/autofix';
 export { renderTerminalReport } from './reporter/terminal';
 export { generateMarkdownReport, writeMarkdownReport } from './reporter/markdown';
@@ -57,19 +71,49 @@ export {
   clearStoredAuthSession,
   getAuthFilePath,
 } from './auth/store';
+export * from './refactor';
 
 export interface SingleFileAnalysisResult {
   issues: SlopIssue[];
   fileMetrics: FileMetrics;
   metrics: CodebaseMetrics;
-  score: SlopScoreBreakdown;
+  score: SlopScoreBreakdown | null;
   fingerprints: FunctionFingerprint[];
   parseError?: string;
 }
 
+let cachedCompiledProductionPack: CompiledRulePack | null = null;
+
+function getCompiledProductionRulePack(): CompiledRulePack {
+  if (cachedCompiledProductionPack) {
+    return cachedCompiledProductionPack;
+  }
+  const loaded = loadBundledDefaultKnowledgeRulePack();
+  if (!loaded.ok || !loaded.pack) {
+    const details = loaded.diagnostics
+      .map((d) => `${d.code}${d.path ? ` (${d.path})` : ''}: ${d.message}`)
+      .join('; ');
+    throw new Error(
+      `Failed to load bundled production rule pack: ${details || 'Validation failed.'}`
+    );
+  }
+  const productionPack = selectRulePackRules(
+    loaded.pack,
+    DEFAULT_PRODUCTION_DECLARATIVE_RULE_IDS,
+    'include'
+  );
+  cachedCompiledProductionPack = compileRulePack(productionPack);
+  return cachedCompiledProductionPack;
+}
+
 /**
- * Analyze a single in-memory source string deterministically using SWC AST rules,
- * intra-file clone detection, and Slop Index scoring.
+ * Analyze a single in-memory source string deterministically and synchronously using:
+ * 1. Legacy SWC AST rules excluding `LOGIC-001` & `LOGIC-002` (replaced by declarative rules
+ *    to avoid duplicate findings while retaining legacy `REACT-001` for library compatibility;
+ *    full CLI scans additionally suppress noisy `REACT-001`).
+ * 2. Production declarative allowlist rules (`LOGIC-001/002/007/008/009/010/013/017/018/022-025`,
+ *    `REACT-005/009/010`) with comment-aware catch filtering and inline `antislop-ignore` support.
+ * 3. Intra-file clone detection, optional local import audit, and Slop Index scoring (0 AI calls).
  */
 export function analyzeSource(
   source: string,
@@ -94,14 +138,35 @@ export function analyzeSource(
       issues: [],
       fileMetrics: emptyFileMetrics,
       metrics: emptyMetrics,
-      score: computeSlopScore([], emptyMetrics, 1),
+      score: null,
       fingerprints: [],
       parseError: parseResult.error,
     };
   }
 
   const lineMap = buildLineMap(source);
-  const astIssues = executeRules(parseResult.ast, source, filePath, lineMap);
+  const legacyIssues = executeRules(parseResult.ast, source, filePath, lineMap, {
+    excludedRuleIds: DEFAULT_LIBRARY_REPLACED_LEGACY_RULE_IDS,
+  });
+
+  const declarativeIssues: SlopIssue[] = [];
+  if (resolveRuleLanguage(filePath)) {
+    const evalResult = evaluateCompiledRulePack(
+      getCompiledProductionRulePack(),
+      parseResult.ast,
+      source,
+      filePath,
+      lineMap,
+      { runtimeLimits: DEFAULT_RUNTIME_BUDGET_LIMITS }
+    );
+    if (evalResult.complete) {
+      for (const finding of evalResult.findings) {
+        declarativeIssues.push(finding);
+      }
+    }
+  }
+
+  const astIssues = [...legacyIssues, ...declarativeIssues];
   const fingerprints = extractFunctionFingerprints(parseResult.ast, filePath, lineMap);
   const intraClones = detectCrossFileClones(fingerprints);
 

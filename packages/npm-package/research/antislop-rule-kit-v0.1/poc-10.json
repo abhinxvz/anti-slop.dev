@@ -1,0 +1,634 @@
+{
+  "schemaVersion": "0.1.0",
+  "packId": "antislop-structural-poc",
+  "packVersion": "0.1.0",
+  "astDialect": "swc-core-1.x-raw",
+  "activation": "shadow-only",
+  "rules": [
+    {
+      "id": "ARTIFACT-002",
+      "name": "debugger-statement",
+      "category": "artifact",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "DebuggerStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "existing-parity-candidate",
+      "match": {
+        "op": "kind",
+        "is": "DebuggerStatement"
+      },
+      "message": "Debugger statement remains in source.",
+      "explanation": "An explicit debugger statement may interrupt execution when a debugger is attached.",
+      "remediationSuggestion": "Remove temporary debugging statements before shipping.",
+      "limitations": [
+        "Intentional debug tooling can legitimately contain debugger statements."
+      ],
+      "references": [
+        "ANTISLOP:README.md",
+        "ESLINT:lib/rules/no-debugger.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-001",
+      "name": "nested-conditional",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ConditionalExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "existing-parity-candidate",
+      "match": {
+        "op": "any",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "consequent"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "ConditionalExpression"
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "alternate"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "ConditionalExpression"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Nested conditional expression.",
+      "explanation": "Nested ternaries can obscure branch behavior.",
+      "remediationSuggestion": "Consider naming intermediate conditions or using explicit control flow.",
+      "limitations": [
+        "Only direct consequent/alternate nesting after parentheses; not nested test expressions."
+      ],
+      "references": [
+        "ANTISLOP:README.md",
+        "ESLINT:lib/rules/no-nested-ternary.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-002",
+      "name": "empty-catch",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "CatchClause",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "existing-parity-candidate",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "message": "Catch body has no executable statements.",
+      "explanation": "An empty catch may hide failures.",
+      "remediationSuggestion": "Handle or propagate expected errors; document intentional suppression.",
+      "limitations": [
+        "Comments are not inspected: documented empty catches still match. Keep shadow-only until comment policy is approved.",
+        "No assertion that every caught error must be rethrown."
+      ],
+      "references": [
+        "ANTISLOP:README.md",
+        "ESLINT:lib/rules/no-empty.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-006",
+      "name": "boolean-conditional",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ConditionalExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "any",
+        "of": [
+          {
+            "op": "all",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "consequent"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": true
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              },
+              {
+                "op": "at",
+                "path": [
+                  "alternate"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": false
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              }
+            ]
+          },
+          {
+            "op": "all",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "consequent"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": false
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              },
+              {
+                "op": "at",
+                "path": [
+                  "alternate"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": true
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Conditional branches are opposite boolean literals.",
+      "explanation": "The ternary performs a boolean conversion or inversion that can often be expressed more clearly.",
+      "remediationSuggestion": "Use an explicit boolean conversion or negation when equivalent.",
+      "limitations": [
+        "Only opposite boolean literals; do not replace with the raw test unless its boolean type is known."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unneeded-ternary.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-007",
+      "name": "duplicate-literal-switch-case",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "SwitchStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "cases"
+        ],
+        "where": {
+          "op": "at",
+          "path": [
+            "test"
+          ],
+          "match": {
+            "op": "any",
+            "of": [
+              {
+                "op": "kind",
+                "is": "StringLiteral"
+              },
+              {
+                "op": "kind",
+                "is": "NumericLiteral"
+              }
+            ]
+          }
+        },
+        "keyPaths": [
+          [
+            "test",
+            "type"
+          ],
+          [
+            "test",
+            "value"
+          ]
+        ]
+      },
+      "message": "Duplicate literal switch case.",
+      "explanation": "Identical string or number case labels cannot be selected independently.",
+      "remediationSuggestion": "Merge or correct repeated case labels after reviewing fallthrough.",
+      "limitations": [
+        "Only direct string and numeric literals; ignores computed, parenthesized, and unary cases.",
+        "Reports once per switch, not per repeated label."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-duplicate-case.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "REACT-005",
+      "name": "duplicate-jsx-attribute",
+      "category": "component",
+      "severity": "warning",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXOpeningElement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "attributes"
+        ],
+        "where": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "JSXAttribute"
+            },
+            {
+              "op": "at",
+              "path": [
+                "name"
+              ],
+              "match": {
+                "op": "any",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "Identifier"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "IdentifierName"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "keyPaths": [
+          [
+            "name",
+            "value"
+          ]
+        ]
+      },
+      "message": "Repeated explicit JSX attribute.",
+      "explanation": "Repeated names can override earlier values or indicate a mistaken prop.",
+      "remediationSuggestion": "Keep one intended explicit attribute and review spread ordering.",
+      "limitations": [
+        "Case-sensitive; ignores spread and namespaced attributes.",
+        "Reports once per opening element."
+      ],
+      "references": [
+        "REACT_ESLINT:lib/rules/jsx-no-duplicate-props.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-001",
+      "name": "explicit-any",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsKeywordType",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "kind"
+        ],
+        "match": {
+          "op": "eq",
+          "value": "any"
+        }
+      },
+      "message": "Explicit any weakens type checking.",
+      "explanation": "An explicit any opts out of static checking for values flowing through that type.",
+      "remediationSuggestion": "Use a specific type, generic constraint, or unknown with narrowing when appropriate.",
+      "limitations": [
+        "Intentional interop and generic constraints may need any; not a correctness error.",
+        "New TS namespace is proposed; existing category remains logic."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-explicit-any.ts"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-002",
+      "name": "non-null-assertion",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsNonNullExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "kind",
+        "is": "TsNonNullExpression"
+      },
+      "message": "Non-null assertion bypasses a nullability check.",
+      "explanation": "The assertion changes static typing without establishing a runtime non-null guarantee.",
+      "remediationSuggestion": "Use a guard or prove the invariant before retaining the assertion.",
+      "limitations": [
+        "Some assertions are intentional and correct; no type-aware proof is attempted."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-non-null-assertion.ts"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-008",
+      "name": "duplicate-static-object-key",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ObjectExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "properties"
+        ],
+        "where": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "KeyValueProperty"
+            },
+            {
+              "op": "at",
+              "path": [
+                "key"
+              ],
+              "match": {
+                "op": "all",
+                "of": [
+                  {
+                    "op": "any",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "Identifier"
+                      },
+                      {
+                        "op": "kind",
+                        "is": "IdentifierName"
+                      },
+                      {
+                        "op": "kind",
+                        "is": "StringLiteral"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "at",
+                    "path": [
+                      "value"
+                    ],
+                    "match": {
+                      "op": "neq",
+                      "value": "__proto__"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "keyPaths": [
+          [
+            "key",
+            "value"
+          ]
+        ]
+      },
+      "message": "Repeated static object key.",
+      "explanation": "A later property with the same ordinary key overrides an earlier value.",
+      "remediationSuggestion": "Review and consolidate duplicate property definitions.",
+      "limitations": [
+        "Only explicit identifier/string key-value properties; ignores numeric/computed keys, methods, accessors, shorthand and spreads.",
+        "Excludes __proto__ and reports once per object."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-dupe-keys.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-009",
+      "name": "sparse-array-literal",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ArrayExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "count",
+        "path": [
+          "elements"
+        ],
+        "compare": "gte",
+        "value": 1,
+        "where": {
+          "op": "eq",
+          "value": null
+        }
+      },
+      "message": "Array literal contains an omitted element.",
+      "explanation": "Array holes behave differently from explicit undefined in several iteration operations.",
+      "remediationSuggestion": "Use explicit values or document intentional sparse storage.",
+      "limitations": [
+        "Only holes in array expressions, not destructuring; deliberate sparse arrays are possible."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-sparse-arrays.js"
+      ],
+      "autofix": false
+    }
+  ]
+}

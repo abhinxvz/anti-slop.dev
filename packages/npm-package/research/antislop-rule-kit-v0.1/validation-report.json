@@ -1,0 +1,18 @@
+{
+  "schema": "pass",
+  "rules": 10,
+  "syntheticFixturesPassed": 31,
+  "invalidPacksRejected": [
+    "unknown operator",
+    "unknown version",
+    "unknown field",
+    "unsafe path",
+    "autofix enabled",
+    "default enabled",
+    "unsupported capability"
+  ],
+  "semanticEdgeAssertionsPassed": 4,
+  "actualSWC": "not run",
+  "sourceCodeFixtures": "not run",
+  "productionEngine": "not implemented"
+}

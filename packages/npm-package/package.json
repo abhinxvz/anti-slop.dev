@@ -1,6 +1,6 @@
 {
   "name": "@anti-slop/npm-package",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "description": "AntiSlop.dev Core Static Analysis Engine & CLI",
   "bin": {
     "anti-slop": "./dist/cli.js",
@@ -8,13 +8,22 @@
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "rules",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "tsc",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc && node scripts/build-extension-ai.cjs && node scripts/build-standalone.cjs",
     "dev": "tsc --watch",
-    "test": "vitest run"
+    "test": "vitest run --dir tests --poolOptions.threads.maxThreads=2 --poolOptions.threads.minThreads=1"
   },
   "dependencies": {
-    "@anti-slop/shared": "*",
+    "@google/genai": "^2.27.0",
+    "@napi-rs/keyring": "^2.1.2",
     "@swc/core": "^1.16.2",
     "commander": "^12.1.0",
     "fast-glob": "^3.3.2",
@@ -23,6 +32,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "esbuild": "^0.25.12",
     "typescript": "^5.4.5",
     "vitest": "^1.6.0"
   }

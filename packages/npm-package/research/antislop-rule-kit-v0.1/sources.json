@@ -1,0 +1,95 @@
+{
+  "sources": [
+    {
+      "id": "ANTISLOP",
+      "file": "README.md",
+      "sha256": "fb9fad9c724fd0d9a41dcc34d3a0f714681a5e488c0d4621dce1d148e0eb1e48",
+      "role": "architecture or evidence reference; no upstream code copied"
+    },
+    {
+      "id": "ESLINT",
+      "file": "eslint-main.zip",
+      "sha256": "7e8dace118fc935bcbcc14ecf86cf6461caea6a162f8977c70e56a3459cd4991",
+      "role": "architecture or evidence reference; no upstream code copied",
+      "inspectedPaths": [
+        "eslint-main/lib/rules/no-debugger.js",
+        "eslint-main/lib/rules/no-dupe-keys.js",
+        "eslint-main/lib/rules/no-duplicate-case.js",
+        "eslint-main/lib/rules/no-empty.js",
+        "eslint-main/lib/rules/no-nested-ternary.js",
+        "eslint-main/lib/rules/no-sparse-arrays.js",
+        "eslint-main/lib/rules/no-unneeded-ternary.js"
+      ],
+      "licensePaths": [
+        "eslint-main/LICENSE"
+      ],
+      "licenseHeader": "Copyright OpenJS Foundation and other contributors, <www.openjsf.org>\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without "
+    },
+    {
+      "id": "TS_ESLINT",
+      "file": "typescript-eslint-main.zip",
+      "sha256": "032d0dc5757505a96e4cadb151cfb065f2681bf97ff165708334146e502c5c78",
+      "role": "architecture or evidence reference; no upstream code copied",
+      "inspectedPaths": [
+        "typescript-eslint-main/packages/eslint-plugin/src/rules/no-explicit-any.ts",
+        "typescript-eslint-main/packages/eslint-plugin/src/rules/no-non-null-assertion.ts"
+      ],
+      "licensePaths": [
+        "typescript-eslint-main/LICENSE"
+      ],
+      "licenseHeader": "MIT License\n\nCopyright (c) 2019 typescript-eslint and other contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software witho"
+    },
+    {
+      "id": "REACT_ESLINT",
+      "file": "eslint-plugin-react-master.zip",
+      "sha256": "0411ac4106469fb37016786cfc443b5abcee092338f5a13d5495cfd47582be10",
+      "role": "architecture or evidence reference; no upstream code copied",
+      "inspectedPaths": [
+        "eslint-plugin-react-master/lib/rules/jsx-no-duplicate-props.js"
+      ],
+      "licensePaths": [
+        "eslint-plugin-react-master/LICENSE"
+      ],
+      "licenseHeader": "The MIT License (MIT)\n\nCopyright (c) 2014 Yannick Croissant\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restrictio"
+    },
+    {
+      "id": "AST_GREP",
+      "file": "ast-grep-main.zip",
+      "sha256": "0fd0ac39e0b4e7aac78aec578dae37cbbbfba85fe44aacb2f1130cabbcd59c68",
+      "role": "architecture or evidence reference; no upstream code copied",
+      "inspectedPaths": [
+        "ast-grep-main/crates/config/src/rule_core.rs",
+        "ast-grep-main/crates/config/src/rule/relational_rule.rs"
+      ],
+      "licensePaths": [
+        "ast-grep-main/LICENSE"
+      ],
+      "licenseHeader": "MIT License\n\nCopyright (c) 2022 Herrington Darkholme\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, incl"
+    },
+    {
+      "id": "TAXONOMY",
+      "file": "AI-Generated_Code_Issues_Taxonomy.pdf",
+      "sha256": "d380c3b8d648d693e22abe9acc04aab39e472f2f9f27e1537dac264e2b44b097",
+      "role": "architecture or evidence reference; no upstream code copied"
+    },
+    {
+      "id": "DEBT",
+      "file": "Debt_Behind_the_AI_Boom.pdf",
+      "sha256": "f5c55f9fcc232a707dd6247abe2ba0cedea68c2a3b605fce2d1fa0c9d32eaf45",
+      "role": "architecture or evidence reference; no upstream code copied"
+    },
+    {
+      "id": "RESEARCH_REPORT",
+      "file": "Pasted text.txt",
+      "sha256": "633fe185062bbabb0d397da73a9a8dfe84fa3aef0c559dbd4a60a82f464d76e7",
+      "role": "architecture or evidence reference; no upstream code copied"
+    }
+  ],
+  "evidenceNotes": [
+    "Taxonomy paper identifies 87 developer-attributed issue types; not all are statically detectable.",
+    "Debt paper Table 4 prioritizes unused bindings, shadowing, block-scope misuse, sequence expressions and path traversal for JS/TS. These need separate scope/context/flow capabilities and are not implemented in this POC.",
+    "Rule matches do not establish AI authorship.",
+    "No Semgrep rule bodies or upstream code copied.",
+    "Source archive hashes identify exact uploaded snapshots; upstream commit IDs not inferred."
+  ]
+}

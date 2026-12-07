@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "status": "experimental-shadow-only",
+  "files": {
+    "OPERATOR-SPEC.md": "ba2c88d32cbb3bd3e779c8f1c43eac826bd264d7c27700ca4676e08655153cc5",
+    "README.md": "9746a2da5ab0db128e4218308ba858f1e00afb43596d0c5ab4f43fdc808a1d68",
+    "deferred-candidates.json": "fa2211b0d0032cbe9a8ef9800258b3b6fc2ec8b5a95ee94dabdf2d7b8dabd255",
+    "fixtures.json": "67c09675b8d87c1629df24141f988b4938e054f4bb2185f19908e56f101af512",
+    "migration.json": "9739077be813e92ec2eeed25f590d8a8a51e83bc2064c7211294f9e3ee4c5a9b",
+    "poc-10.json": "a264ada9d626751275dfae4ef87fd8192372a48f23f3babfbab08aff76d684b7",
+    "replay.py": "1b68b0c4059f1b1e7c399514e9bfb1b1e9d3abfdeeeb0b619f91fc38388a7a7f",
+    "rule-pack.schema.json": "50864213ecc09d00be3f41b453913033ede8339b2145a39008384303332bac5e",
+    "sources.json": "ccfe34ceb5c2e38d285e728e7b3d8a326faa000ebda7d49aa50004265a5484d5",
+    "swc-replay-fixtures.json": "ae8be344f02b70bc3da742d05a79f6dee88153bcfc058bc72abd9c012b8567cb",
+    "validate.py": "4b79c785f8b3842f4113d09664ebb370ee06dc929bd5d19855adf6c995900411",
+    "validation-report.json": "b4ee594853c1a372580ab4fad27d651e816ce2c63fd15ac4fbcfa23d656d2927"
+  }
+}

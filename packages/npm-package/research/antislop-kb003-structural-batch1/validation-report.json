@@ -1,0 +1,11 @@
+{
+  "schemaValidation": "pass",
+  "loaderCompilerVersion": "uploaded ENGINE-003 isolated Node 22 build with node-identification helper",
+  "rulesLoaded": 22,
+  "syntheticFixturesPassed": 67,
+  "newSyntheticFixtures": 36,
+  "originalRulesUnchanged": 10,
+  "freshSWC": "not run",
+  "engine004005Runtime": "not verified",
+  "productionActivation": false
+}

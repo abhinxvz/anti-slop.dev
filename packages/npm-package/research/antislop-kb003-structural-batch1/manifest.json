@@ -1,0 +1,15 @@
+{
+  "packId": "antislop-structural-batch1",
+  "schemaVersion": "0.2.0",
+  "packVersion": "0.2.0",
+  "rules": 22,
+  "files": {
+    "README.md": "40af89eb7b1540d2e07a6bfe83548ee9262865692fa7c94fbc2b1f9a6722592f",
+    "deferred-candidates.json": "fa2211b0d0032cbe9a8ef9800258b3b6fc2ec8b5a95ee94dabdf2d7b8dabd255",
+    "fixtures.json": "a78e126f3e52d1d6673fe8b8d09c40600ffbeb6a8302861353e036003f2730e5",
+    "rule-pack.schema.json": "50864213ecc09d00be3f41b453913033ede8339b2145a39008384303332bac5e",
+    "source-references.json": "b93a613b331edde14d4c1f98193c53145bd6ffa3af91dee11273c513c7692ac1",
+    "structural-batch1.json": "2279a24fc22a8f983b3a6a596a3d1735f19d2c1d663e8d7e34568fc16d5f47ae",
+    "validation-report.json": "83499b7d65949840d45f2321ff1c29d2259630932012ab8d59563d4b5c995704"
+  }
+}

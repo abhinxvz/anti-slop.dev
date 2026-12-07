@@ -1,0 +1,5337 @@
+{
+  "schemaVersion": "0.3.0",
+  "packId": "antislop-contextual-kb004",
+  "packVersion": "0.3.0",
+  "astDialect": "swc-core-1.x-raw",
+  "activation": "shadow-only",
+  "rules": [
+    {
+      "id": "ARTIFACT-002",
+      "name": "debugger-statement",
+      "category": "artifact",
+      "severity": "error",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "DebuggerStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "existing-parity-candidate",
+      "match": {
+        "op": "kind",
+        "is": "DebuggerStatement"
+      },
+      "message": "Debugger statement remains in source.",
+      "explanation": "An explicit debugger statement may interrupt execution when a debugger is attached.",
+      "remediationSuggestion": "Remove temporary debugging statements before shipping.",
+      "limitations": [
+        "Intentional debug tooling can legitimately contain debugger statements.",
+        "Legacy autofix intentionally not migrated; shadow-only."
+      ],
+      "references": [
+        "ANTISLOP:README.md",
+        "ESLINT:lib/rules/no-debugger.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-001",
+      "name": "nested-conditional",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ConditionalExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "existing-parity-candidate",
+      "match": {
+        "op": "any",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "consequent"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "ConditionalExpression"
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "alternate"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "ConditionalExpression"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Nested conditional expression.",
+      "explanation": "Nested ternaries can obscure branch behavior.",
+      "remediationSuggestion": "Consider naming intermediate conditions or using explicit control flow.",
+      "limitations": [
+        "Only direct consequent/alternate nesting after parentheses; not nested test expressions."
+      ],
+      "references": [
+        "ANTISLOP:README.md",
+        "ESLINT:lib/rules/no-nested-ternary.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-002",
+      "name": "empty-catch",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "CatchClause",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "existing-parity-candidate",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Empty catch body has no explanatory comment.",
+      "explanation": "An undocumented empty catch may hide failures.",
+      "remediationSuggestion": "Handle or propagate expected errors; document intentional suppression.",
+      "limitations": [
+        "A nonempty comment inside the catch body suppresses this pattern; the comment may not actually justify ignoring the error.",
+        "No guarantee that a documented catch is safe; this is an advisory pattern.",
+        "Narrower than the legacy matcher, not exact legacy parity."
+      ],
+      "references": [
+        "ANTISLOP:README.md",
+        "ESLINT:lib/rules/no-empty.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-006",
+      "name": "boolean-conditional",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ConditionalExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "any",
+        "of": [
+          {
+            "op": "all",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "consequent"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": true
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              },
+              {
+                "op": "at",
+                "path": [
+                  "alternate"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": false
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              }
+            ]
+          },
+          {
+            "op": "all",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "consequent"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": false
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              },
+              {
+                "op": "at",
+                "path": [
+                  "alternate"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "BooleanLiteral"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": true
+                      }
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Conditional branches are opposite boolean literals.",
+      "explanation": "The ternary performs a boolean conversion or inversion that can often be expressed more clearly.",
+      "remediationSuggestion": "Use an explicit boolean conversion or negation when equivalent.",
+      "limitations": [
+        "Only opposite boolean literals; do not replace with the raw test unless its boolean type is known."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unneeded-ternary.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-007",
+      "name": "duplicate-literal-switch-case",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "SwitchStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "cases"
+        ],
+        "where": {
+          "op": "at",
+          "path": [
+            "test"
+          ],
+          "match": {
+            "op": "any",
+            "of": [
+              {
+                "op": "kind",
+                "is": "StringLiteral"
+              },
+              {
+                "op": "kind",
+                "is": "NumericLiteral"
+              },
+              {
+                "op": "kind",
+                "is": "BooleanLiteral"
+              }
+            ]
+          },
+          "unwrapParens": true
+        },
+        "projections": [
+          {
+            "parts": [
+              {
+                "path": [
+                  "test",
+                  "type"
+                ],
+                "normalize": "typed",
+                "unwrapParens": true
+              },
+              {
+                "path": [
+                  "test",
+                  "value"
+                ],
+                "normalize": "typed",
+                "unwrapParens": true
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Duplicate literal switch case.",
+      "explanation": "Repeated string, number or boolean case labels cannot be selected independently.",
+      "remediationSuggestion": "Merge or correct repeated case labels after reviewing fallthrough.",
+      "limitations": [
+        "Direct or parenthesized string, number and boolean literals only; null, unary, bigint, templates and computed cases deferred.",
+        "Reports once per switch, not per repeated label."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-duplicate-case.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "REACT-005",
+      "name": "duplicate-jsx-attribute",
+      "category": "component",
+      "severity": "warning",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXOpeningElement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "attributes"
+        ],
+        "where": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "JSXAttribute"
+            },
+            {
+              "op": "at",
+              "path": [
+                "name"
+              ],
+              "match": {
+                "op": "kind",
+                "is": "Identifier"
+              }
+            }
+          ]
+        },
+        "projections": [
+          {
+            "parts": [
+              {
+                "path": [
+                  "name",
+                  "value"
+                ],
+                "normalize": "typed"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Repeated explicit JSX attribute.",
+      "explanation": "Repeated names can override earlier values or indicate a mistaken prop.",
+      "remediationSuggestion": "Keep one intended explicit attribute and review spread ordering.",
+      "limitations": [
+        "Case-sensitive; ignores spread and namespaced attributes.",
+        "Reports once per opening element."
+      ],
+      "references": [
+        "REACT_ESLINT:lib/rules/jsx-no-duplicate-props.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-001",
+      "name": "explicit-any",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsKeywordType",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "kind"
+        ],
+        "match": {
+          "op": "eq",
+          "value": "any"
+        }
+      },
+      "message": "Explicit any weakens type checking.",
+      "explanation": "An explicit any opts out of static checking for values flowing through that type.",
+      "remediationSuggestion": "Use a specific type, generic constraint, or unknown with narrowing when appropriate.",
+      "limitations": [
+        "Intentional interop and generic constraints may need any; not a correctness error.",
+        "New TS namespace is proposed; existing category remains logic.",
+        "Exclude .d.ts, .d.mts and .d.cts by default for this pack; no global discovery change."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-explicit-any.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-002",
+      "name": "non-null-assertion",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsNonNullExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "kind",
+        "is": "TsNonNullExpression"
+      },
+      "message": "Non-null assertion bypasses a nullability check.",
+      "explanation": "The assertion changes static typing without establishing a runtime non-null guarantee.",
+      "remediationSuggestion": "Use a guard or prove the invariant before retaining the assertion.",
+      "limitations": [
+        "Some assertions are intentional and correct; no type-aware proof is attempted."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-non-null-assertion.ts"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-008",
+      "name": "duplicate-static-object-key",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ObjectExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "properties"
+        ],
+        "projections": [
+          {
+            "parts": [
+              {
+                "path": [
+                  "key",
+                  "value"
+                ],
+                "normalize": "property-string"
+              }
+            ],
+            "where": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "KeyValueProperty"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "key"
+                  ],
+                  "match": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "any",
+                        "of": [
+                          {
+                            "op": "kind",
+                            "is": "Identifier"
+                          },
+                          {
+                            "op": "kind",
+                            "is": "StringLiteral"
+                          },
+                          {
+                            "op": "kind",
+                            "is": "NumericLiteral"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "value"
+                        ],
+                        "match": {
+                          "op": "neq",
+                          "value": "__proto__"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "parts": [
+              {
+                "path": [
+                  "value"
+                ],
+                "normalize": "property-string"
+              }
+            ],
+            "where": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "neq",
+                    "value": "__proto__"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Repeated static object key.",
+      "explanation": "A later property with the same ordinary key overrides an earlier value.",
+      "remediationSuggestion": "Review and consolidate duplicate property definitions.",
+      "limitations": [
+        "Explicit identifier/string/numeric keys and shorthand only; computed keys, methods, accessors and spreads are not projected.",
+        "Excludes __proto__ and reports once per object."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-dupe-keys.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-009",
+      "name": "sparse-array-literal",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ArrayExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "count",
+        "path": [
+          "elements"
+        ],
+        "compare": "gte",
+        "value": 1,
+        "where": {
+          "op": "eq",
+          "value": null
+        }
+      },
+      "message": "Array literal contains an omitted element.",
+      "explanation": "Array holes behave differently from explicit undefined in several iteration operations.",
+      "remediationSuggestion": "Use explicit values or document intentional sparse storage.",
+      "limitations": [
+        "Only holes in array expressions, not destructuring; deliberate sparse arrays are possible."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-sparse-arrays.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-010",
+      "name": "unsafe-relational-negation",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "in"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "instanceof"
+                }
+              }
+            ]
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "UnaryExpression"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "operator"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "!"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Negation binds to the left operand, not the relational test.",
+      "explanation": "Unary negation is evaluated before in or instanceof.",
+      "remediationSuggestion": "Check whether the entire relational expression should be negated.",
+      "limitations": [
+        "Explicitly parenthesized left negation is excluded.",
+        "No automatic rewrite: changing precedence can change behavior."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unsafe-negation.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-011",
+      "name": "negative-zero-comparison",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "=="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "==="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "!="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "!=="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "<"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": ">"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "<="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": ">="
+                }
+              }
+            ]
+          },
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "left"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "UnaryExpression"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "operator"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "-"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "argument"
+                      ],
+                      "match": {
+                        "op": "all",
+                        "of": [
+                          {
+                            "op": "kind",
+                            "is": "NumericLiteral"
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "unwrapParens": true
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              },
+              {
+                "op": "at",
+                "path": [
+                  "right"
+                ],
+                "match": {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "UnaryExpression"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "operator"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "-"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "argument"
+                      ],
+                      "match": {
+                        "op": "all",
+                        "of": [
+                          {
+                            "op": "kind",
+                            "is": "NumericLiteral"
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": 0
+                            }
+                          }
+                        ]
+                      },
+                      "unwrapParens": true
+                    }
+                  ]
+                },
+                "unwrapParens": true
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Comparison with negative zero cannot distinguish signed zero.",
+      "explanation": "JavaScript comparison operators treat positive and negative zero equivalently.",
+      "remediationSuggestion": "Use zero for ordinary comparisons or explicitly check signed zero if required.",
+      "limitations": [
+        "Matches only literal unary minus zero, not computed negative zero.",
+        "No automatic behavior-changing fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-compare-neg-zero.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-012",
+      "name": "literal-boolean-if",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "IfStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "test"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "BooleanLiteral"
+        },
+        "unwrapParens": true
+      },
+      "message": "If condition is a boolean literal.",
+      "explanation": "The selected branch is statically determined by a literal boolean.",
+      "remediationSuggestion": "Check for a temporary feature flag or remove the redundant condition if intentional.",
+      "limitations": [
+        "Literal true/false only.",
+        "Deliberate feature toggles and test fixtures can legitimately use this pattern."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constant-condition.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-013",
+      "name": "unparenthesized-if-assignment",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "IfStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "test"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "AssignmentExpression"
+        }
+      },
+      "message": "Assignment is used directly as an if condition.",
+      "explanation": "An assignment in a condition may be an unintended comparison or a deliberate side effect.",
+      "remediationSuggestion": "Confirm the intent; use comparison or explicit extra parentheses when appropriate.",
+      "limitations": [
+        "Only direct assignment at the if-test root.",
+        "Explicitly parenthesized assignments are excluded."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-cond-assign.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-014",
+      "name": "empty-object-destructuring",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ObjectPattern",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "count",
+        "path": [
+          "properties"
+        ],
+        "compare": "eq",
+        "value": 0
+      },
+      "message": "Destructuring pattern binds no values.",
+      "explanation": "An empty pattern creates no bindings and may indicate unfinished extraction.",
+      "remediationSuggestion": "Confirm whether the pattern is intentional before removing or replacing it.",
+      "limitations": [
+        "Empty patterns may intentionally enforce coercion, iteration or parameter shape.",
+        "Only zero entries are matched; no autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-pattern.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-015",
+      "name": "empty-array-destructuring",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ArrayPattern",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "count",
+        "path": [
+          "elements"
+        ],
+        "compare": "eq",
+        "value": 0
+      },
+      "message": "Destructuring pattern binds no values.",
+      "explanation": "An empty pattern creates no bindings and may indicate unfinished extraction.",
+      "remediationSuggestion": "Confirm whether the pattern is intentional before removing or replacing it.",
+      "limitations": [
+        "Empty patterns may intentionally enforce coercion, iteration or parameter shape.",
+        "Only zero entries are matched; no autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-pattern.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-016",
+      "name": "literal-boolean-conditional",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ConditionalExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "test"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "BooleanLiteral"
+        },
+        "unwrapParens": true
+      },
+      "message": "Conditional expression has a literal boolean test.",
+      "explanation": "A literal boolean selects one branch without evaluating the other.",
+      "remediationSuggestion": "Check whether the conditional is temporary or unnecessary.",
+      "limitations": [
+        "Literal true/false only.",
+        "Intentional constant expressions may be legitimate."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constant-condition.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-003",
+      "name": "duplicate-explicit-enum-literal",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsEnumDeclaration",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "members"
+        ],
+        "projections": [
+          {
+            "where": {
+              "op": "at",
+              "path": [
+                "init"
+              ],
+              "match": {
+                "op": "any",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "NumericLiteral"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "StringLiteral"
+                  }
+                ]
+              },
+              "unwrapParens": true
+            },
+            "parts": [
+              {
+                "path": [
+                  "init",
+                  "value"
+                ],
+                "unwrapParens": true,
+                "normalize": "typed"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Enum members share an explicit literal value.",
+      "explanation": "Two members use an identical string or numeric literal, which may be an accidental alias.",
+      "remediationSuggestion": "Verify whether the alias is deliberate.",
+      "limitations": [
+        "Only explicit string and numeric literal initializers; no implicit or computed values.",
+        "Intentional enum aliases are valid; this is advisory."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-duplicate-enum-values.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-004",
+      "name": "empty-interface-no-extends",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsInterfaceDeclaration",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "count",
+            "path": [
+              "extends"
+            ],
+            "compare": "eq",
+            "value": 0
+          },
+          {
+            "op": "count",
+            "path": [
+              "body",
+              "body"
+            ],
+            "compare": "eq",
+            "value": 0
+          }
+        ]
+      },
+      "message": "Interface has no members or base interfaces.",
+      "explanation": "An empty interface may be broader than intended and provide little type information.",
+      "remediationSuggestion": "Check whether a more specific type or documented extension point is intended.",
+      "limitations": [
+        "Declaration merging, marker interfaces and augmentation may be intentional.",
+        "Declaration files excluded; scope analysis unavailable."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-empty-interface.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-005",
+      "name": "redundant-generic-keyword-constraint",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsTypeParameter",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "constraint"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "TsKeywordType"
+            },
+            {
+              "op": "any",
+              "of": [
+                {
+                  "op": "at",
+                  "path": [
+                    "kind"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "any"
+                  }
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "kind"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "unknown"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "message": "Generic constraint is any or unknown.",
+      "explanation": "These broad constraints generally do not restrict admissible type arguments.",
+      "remediationSuggestion": "Check whether the generic needs a narrower constraint or none at all.",
+      "limitations": [
+        "Do not remove automatically: TSX generic-arrow syntax and intentional documentation may matter.",
+        "No inferred or alias-based constraints."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-unnecessary-type-constraint.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "REACT-006",
+      "name": "explicit-jsx-children-prop",
+      "category": "component",
+      "severity": "info",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXAttribute",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "name"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "Identifier"
+            },
+            {
+              "op": "at",
+              "path": [
+                "value"
+              ],
+              "match": {
+                "op": "eq",
+                "value": "children"
+              }
+            }
+          ]
+        }
+      },
+      "message": "JSX passes children as an explicit attribute.",
+      "explanation": "Nested JSX children are often clearer than an explicit children attribute.",
+      "remediationSuggestion": "Consider nested children when supported by the component API.",
+      "limitations": [
+        "Valid JSX and legitimate render-prop APIs can use children explicitly.",
+        "Framework identification is unavailable; this is a style advisory, not a correctness error."
+      ],
+      "references": [
+        "REACT_ESLINT:lib/rules/no-children-prop.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "REACT-007",
+      "name": "jsx-string-ref",
+      "category": "component",
+      "severity": "info",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXAttribute",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "name"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "ref"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "value"
+                ],
+                "match": {
+                  "op": "kind",
+                  "is": "StringLiteral"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "value",
+                  "expression"
+                ],
+                "match": {
+                  "op": "kind",
+                  "is": "StringLiteral"
+                },
+                "unwrapParens": true
+              }
+            ]
+          }
+        ]
+      },
+      "message": "JSX ref uses a string literal.",
+      "explanation": "String refs are a legacy React ref pattern.",
+      "remediationSuggestion": "For React components, check whether an object or callback ref is appropriate.",
+      "limitations": [
+        "JSX can target frameworks other than React.",
+        "Only direct literal strings; no template or inferred string types."
+      ],
+      "references": [
+        "REACT_ESLINT:lib/rules/no-string-refs.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-017",
+      "name": "throw-primitive-literal",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ThrowStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "argument"
+        ],
+        "match": {
+          "op": "any",
+          "of": [
+            {
+              "op": "kind",
+              "is": "StringLiteral"
+            },
+            {
+              "op": "kind",
+              "is": "NumericLiteral"
+            },
+            {
+              "op": "kind",
+              "is": "BooleanLiteral"
+            },
+            {
+              "op": "kind",
+              "is": "NullLiteral"
+            },
+            {
+              "op": "kind",
+              "is": "BigIntLiteral"
+            }
+          ]
+        },
+        "unwrapParens": true
+      },
+      "message": "Thrown value is a primitive literal.",
+      "explanation": "Primitive exceptions lack the normal Error object properties and stack information.",
+      "remediationSuggestion": "Prefer an Error or suitable error subclass unless the API deliberately throws a primitive.",
+      "limitations": [
+        "JavaScript permits throwing any value; callers may deliberately depend on primitive exceptions.",
+        "Only direct primitive literals, including parentheses; no inferred expressions."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-throw-literal.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-018",
+      "name": "direct-abrupt-finally",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TryStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "finalizer"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "gte",
+              "value": 1,
+              "where": {
+                "op": "any",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "ReturnStatement"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "ThrowStatement"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "message": "Finally block directly returns or throws.",
+      "explanation": "A return or throw in finally can replace an earlier return value or exception.",
+      "remediationSuggestion": "Check that overriding the earlier completion is intended.",
+      "limitations": [
+        "Only immediate return/throw statements in finally; not nested control flow or breaks/continues.",
+        "Intentional cleanup failures and completion overrides may be valid."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unsafe-finally.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-019",
+      "name": "literal-nullish-coalescing-left",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "operator"
+            ],
+            "match": {
+              "op": "eq",
+              "value": "??"
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "NullLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "StringLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "NumericLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "BooleanLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "BigIntLiteral"
+                }
+              ]
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Nullish coalescing has a literal left operand.",
+      "explanation": "A primitive literal has known nullishness: null selects the right side; other matched literals select the left.",
+      "remediationSuggestion": "Check whether this is a temporary default or an unintended expression.",
+      "limitations": [
+        "Only direct primitive literals; does not reason about computed or named values.",
+        "Intentional constant defaults may be valid."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constant-binary-expression.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-020",
+      "name": "literal-boolean-logical-left",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "&&"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "||"
+                }
+              }
+            ]
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "BooleanLiteral"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Logical expression has a literal boolean left operand.",
+      "explanation": "The literal determines whether the right operand is evaluated.",
+      "remediationSuggestion": "Review whether the constant is deliberate or leftover debugging or feature-toggle logic.",
+      "limitations": [
+        "Only literal true/false at the left operand.",
+        "Intentional short-circuit feature flags are valid."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constant-binary-expression.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-021",
+      "name": "possible-async-promise-executor",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "NewExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "callee"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "Promise"
+                  }
+                }
+              ]
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "count",
+            "path": [
+              "arguments"
+            ],
+            "compare": "eq",
+            "value": 1
+          },
+          {
+            "op": "count",
+            "path": [
+              "arguments"
+            ],
+            "compare": "eq",
+            "value": 1,
+            "where": {
+              "op": "at",
+              "path": [
+                "expression"
+              ],
+              "match": {
+                "op": "all",
+                "of": [
+                  {
+                    "op": "any",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "ArrowFunctionExpression"
+                      },
+                      {
+                        "op": "kind",
+                        "is": "FunctionExpression"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "at",
+                    "path": [
+                      "async"
+                    ],
+                    "match": {
+                      "op": "eq",
+                      "value": true
+                    }
+                  }
+                ]
+              },
+              "unwrapParens": true
+            }
+          }
+        ]
+      },
+      "message": "A constructor named Promise receives an async executor.",
+      "explanation": "For the built-in Promise, the async executor return value is ignored, so its rejection may not reject the outer promise.",
+      "remediationSuggestion": "Verify the Promise binding. For the built-in constructor, avoid async executors and propagate failures explicitly.",
+      "limitations": [
+        "No scope resolution: a locally shadowed Promise may have different behavior.",
+        "Exactly one argument containing an inline async function; no indirect executors.",
+        "Advisory until binding analysis is available."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-async-promise-executor.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-006",
+      "name": "repeated-non-null-assertion",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsNonNullExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "expression"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "TsNonNullExpression"
+        },
+        "unwrapParens": true
+      },
+      "message": "Non-null assertion is repeated.",
+      "explanation": "An additional consecutive non-null assertion adds no runtime check and normally no further type narrowing.",
+      "remediationSuggestion": "Review the assertion chain and whether explicit null checking is needed.",
+      "limitations": [
+        "Only consecutive assertions, optionally parenthesized.",
+        "No inferred type analysis; overlaps TS-002 by design."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-extra-non-null-assertion.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-007",
+      "name": "asserted-parenthesized-optional-chain",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsNonNullExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "expression"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "ParenthesisExpression"
+            },
+            {
+              "op": "at",
+              "path": [
+                "expression"
+              ],
+              "match": {
+                "op": "kind",
+                "is": "OptionalChainingExpression"
+              },
+              "unwrapParens": true
+            }
+          ]
+        }
+      },
+      "message": "Non-null assertion follows a parenthesized optional chain.",
+      "explanation": "An optional chain can yield undefined; the assertion does not validate it at runtime.",
+      "remediationSuggestion": "Check the optional result explicitly, or document a verified invariant.",
+      "limitations": [
+        "Narrow subset: parenthesized optional chains only; no general unwrapped chain analysis.",
+        "No type inference; overlaps TS-002."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-non-null-asserted-optional-chain.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-008",
+      "name": "empty-object-type-alias",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsTypeAliasDeclaration",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "typeAnnotation"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "TsTypeLiteral"
+            },
+            {
+              "op": "count",
+              "path": [
+                "members"
+              ],
+              "compare": "eq",
+              "value": 0
+            }
+          ]
+        }
+      },
+      "message": "Type alias directly uses an empty object type.",
+      "explanation": "In TypeScript, the empty object type is broader than an object-only type and can accept non-nullish primitives.",
+      "remediationSuggestion": "Check whether object, unknown, or a specific object shape expresses the intended contract.",
+      "limitations": [
+        "Only direct empty type literal aliases, not intersections, constraints or nested type literals.",
+        "Intentional broad non-nullish types are valid."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-empty-object-type.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "LOGIC-022",
+      "name": "optional-chain-constructor",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "NewExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "callee"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "OptionalChainingExpression"
+        },
+        "unwrapParens": true
+      },
+      "message": "Constructor expression directly consumes an optional-chain result.",
+      "explanation": "If the chain short-circuits to undefined, constructing it throws a TypeError.",
+      "remediationSuggestion": "Check that a constructor exists or provide a valid fallback before calling new.",
+      "limitations": [
+        "Direct optional-chain result only, optionally parenthesized; no control-flow or type analysis.",
+        "An established non-null invariant may make this safe; review before remediation."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unsafe-optional-chaining.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-023",
+      "name": "optional-chain-destructuring",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "VariableDeclarator",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "id"
+            ],
+            "match": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "ObjectPattern"
+                },
+                {
+                  "op": "kind",
+                  "is": "ArrayPattern"
+                }
+              ]
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "init"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "OptionalChainingExpression"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Destructuring directly consumes an optional-chain result.",
+      "explanation": "If the optional chain produces undefined, object or array destructuring throws a TypeError.",
+      "remediationSuggestion": "Guard the value first or use a suitable fallback object or iterable.",
+      "limitations": [
+        "Direct optional-chain result only, optionally parenthesized; no control-flow or type analysis.",
+        "An established non-null invariant may make this safe; review before remediation.",
+        "Variable declarations only, not destructuring assignments or parameters."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unsafe-optional-chaining.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-024",
+      "name": "optional-chain-iteration",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ForOfStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "right"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "OptionalChainingExpression"
+        },
+        "unwrapParens": true
+      },
+      "message": "For-of loop directly iterates an optional-chain result.",
+      "explanation": "If the optional chain short-circuits to undefined, iteration throws a TypeError.",
+      "remediationSuggestion": "Check the iterable or use a suitable empty iterable fallback.",
+      "limitations": [
+        "Direct optional-chain result only, optionally parenthesized; no control-flow or type analysis.",
+        "An established non-null invariant may make this safe; review before remediation."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unsafe-optional-chaining.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-025",
+      "name": "optional-chain-relational-right",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "in"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "instanceof"
+                }
+              }
+            ]
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "OptionalChainingExpression"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Relational operator directly consumes an optional-chain result on the right.",
+      "explanation": "The in and instanceof operators require a suitable right-hand value; undefined from optional chaining throws a TypeError.",
+      "remediationSuggestion": "Guard the right operand or supply a fallback of the correct kind.",
+      "limitations": [
+        "Direct optional-chain result only, optionally parenthesized; no control-flow or type analysis.",
+        "An established non-null invariant may make this safe; review before remediation."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unsafe-optional-chaining.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-009",
+      "name": "duplicate-keyword-union-constituents",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsUnionType",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "types"
+        ],
+        "projections": [
+          {
+            "where": {
+              "op": "kind",
+              "is": "TsKeywordType"
+            },
+            "parts": [
+              {
+                "path": [
+                  "kind"
+                ],
+                "normalize": "typed"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Repeated keyword type in union.",
+      "explanation": "Repeating exactly the same keyword type adds no distinct constituent.",
+      "remediationSuggestion": "Review the repeated type and remove redundancy if the intended type is unchanged.",
+      "limitations": [
+        "Only directly repeated TsKeywordType constituents; not aliases, parenthesized types, literal types or semantic equivalence.",
+        "No type checker, no autofix."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-duplicate-type-constituents.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-010",
+      "name": "duplicate-keyword-intersection-constituents",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsIntersectionType",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "duplicates",
+        "path": [
+          "types"
+        ],
+        "projections": [
+          {
+            "where": {
+              "op": "kind",
+              "is": "TsKeywordType"
+            },
+            "parts": [
+              {
+                "path": [
+                  "kind"
+                ],
+                "normalize": "typed"
+              }
+            ]
+          }
+        ]
+      },
+      "message": "Repeated keyword type in intersection.",
+      "explanation": "Repeating exactly the same keyword type adds no distinct constituent.",
+      "remediationSuggestion": "Review the repeated type and remove redundancy if the intended type is unchanged.",
+      "limitations": [
+        "Only directly repeated TsKeywordType constituents; not aliases, parenthesized types, literal types or semantic equivalence.",
+        "No type checker, no autofix."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-duplicate-type-constituents.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "ARTIFACT-007",
+      "name": "unused-local-binding",
+      "category": "artifact",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "Identifier",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "binding",
+            "state": "unused",
+            "kind": "variable",
+            "ignoreLeadingUnderscore": true
+          },
+          {
+            "op": "ancestor",
+            "match": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "FunctionDeclaration"
+                },
+                {
+                  "op": "kind",
+                  "is": "FunctionExpression"
+                },
+                {
+                  "op": "kind",
+                  "is": "ArrowFunctionExpression"
+                },
+                {
+                  "op": "kind",
+                  "is": "ClassMethod"
+                },
+                {
+                  "op": "kind",
+                  "is": "MethodProperty"
+                }
+              ]
+            },
+            "maxHops": 16
+          }
+        ]
+      },
+      "message": "Unused local binding candidate.",
+      "explanation": "The lexical index found no reference to this declaration.",
+      "remediationSuggestion": "Review whether the binding is needed or intentionally named; preserve side effects and public contracts.",
+      "limitations": [
+        "Conservative lexical heuristic, not a full TypeScript scope resolver. Dynamic lookup, writes, ambient declarations, namespaces, loop/class scopes and type/value namespaces can affect results.",
+        "Underscore-prefixed bindings ignored; intentional callback parameters and shadowing may be valid. No automatic deletion."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unused-vars.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "ARTIFACT-008",
+      "name": "unused-import-binding",
+      "category": "artifact",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "Identifier",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "binding",
+        "state": "unused",
+        "kind": "import",
+        "ignoreLeadingUnderscore": true
+      },
+      "message": "Unused import binding candidate.",
+      "explanation": "The lexical index found no reference to this declaration.",
+      "remediationSuggestion": "Review whether the binding is needed or intentionally named; preserve side effects and public contracts.",
+      "limitations": [
+        "Conservative lexical heuristic, not a full TypeScript scope resolver. Dynamic lookup, writes, ambient declarations, namespaces, loop/class scopes and type/value namespaces can affect results.",
+        "Underscore-prefixed bindings ignored; intentional callback parameters and shadowing may be valid. No automatic deletion."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unused-vars.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "ARTIFACT-009",
+      "name": "unused-parameter-binding",
+      "category": "artifact",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "Identifier",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "binding",
+        "state": "unused",
+        "kind": "parameter",
+        "ignoreLeadingUnderscore": true
+      },
+      "message": "Unused parameter binding candidate.",
+      "explanation": "The lexical index found no reference to this declaration.",
+      "remediationSuggestion": "Review whether the binding is needed or intentionally named; preserve side effects and public contracts.",
+      "limitations": [
+        "Conservative lexical heuristic, not a full TypeScript scope resolver. Dynamic lookup, writes, ambient declarations, namespaces, loop/class scopes and type/value namespaces can affect results.",
+        "Underscore-prefixed bindings ignored; intentional callback parameters and shadowing may be valid. No automatic deletion."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unused-vars.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "ARTIFACT-010",
+      "name": "unused-function-binding",
+      "category": "artifact",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "Identifier",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "binding",
+            "state": "unused",
+            "kind": "function",
+            "ignoreLeadingUnderscore": true
+          },
+          {
+            "op": "parent",
+            "match": {
+              "op": "kind",
+              "is": "FunctionDeclaration"
+            }
+          }
+        ]
+      },
+      "message": "Unused function binding candidate.",
+      "explanation": "The lexical index found no reference to this declaration.",
+      "remediationSuggestion": "Review whether the binding is needed or intentionally named; preserve side effects and public contracts.",
+      "limitations": [
+        "Conservative lexical heuristic, not a full TypeScript scope resolver. Dynamic lookup, writes, ambient declarations, namespaces, loop/class scopes and type/value namespaces can affect results.",
+        "Underscore-prefixed bindings ignored; intentional callback parameters and shadowing may be valid. No automatic deletion."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unused-vars.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-026",
+      "name": "shadowed-variable-binding",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "Identifier",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "binding",
+        "state": "shadowed",
+        "kind": "variable",
+        "ignoreLeadingUnderscore": true
+      },
+      "message": "Shadowed variable binding candidate.",
+      "explanation": "The lexical index found a same-named enclosing declaration.",
+      "remediationSuggestion": "Review whether the binding is needed or intentionally named; preserve side effects and public contracts.",
+      "limitations": [
+        "Conservative lexical heuristic, not a full TypeScript scope resolver. Dynamic lookup, writes, ambient declarations, namespaces, loop/class scopes and type/value namespaces can affect results.",
+        "Underscore-prefixed bindings ignored; intentional callback parameters and shadowing may be valid. No automatic deletion."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-shadow.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-027",
+      "name": "shadowed-parameter-binding",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "Identifier",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "binding",
+        "state": "shadowed",
+        "kind": "parameter",
+        "ignoreLeadingUnderscore": true
+      },
+      "message": "Shadowed parameter binding candidate.",
+      "explanation": "The lexical index found a same-named enclosing declaration.",
+      "remediationSuggestion": "Review whether the binding is needed or intentionally named; preserve side effects and public contracts.",
+      "limitations": [
+        "Conservative lexical heuristic, not a full TypeScript scope resolver. Dynamic lookup, writes, ambient declarations, namespaces, loop/class scopes and type/value namespaces can affect results.",
+        "Underscore-prefixed bindings ignored; intentional callback parameters and shadowing may be valid. No automatic deletion."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-shadow.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-028",
+      "name": "self-strict-comparison",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "==="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "!=="
+                }
+              }
+            ]
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "lhs",
+              "match": {
+                "op": "kind",
+                "is": "Identifier"
+              }
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "matchesCapture",
+              "name": "lhs"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Both operands reference the same identifier.",
+      "explanation": "The repeated operand may be redundant or conceal a mistaken variable name.",
+      "remediationSuggestion": "Inspect the intended operands before simplifying.",
+      "limitations": [
+        "Direct identifier operands only; no evaluation of getters or calls.",
+        "Self-comparison can be intentional, for example NaN detection; relational operators can invoke coercion. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-self-compare.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-029",
+      "name": "self-relational-comparison",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "<"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": ">"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "<="
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": ">="
+                }
+              }
+            ]
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "lhs",
+              "match": {
+                "op": "kind",
+                "is": "Identifier"
+              }
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "matchesCapture",
+              "name": "lhs"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Both operands reference the same identifier.",
+      "explanation": "The repeated operand may be redundant or conceal a mistaken variable name.",
+      "remediationSuggestion": "Inspect the intended operands before simplifying.",
+      "limitations": [
+        "Direct identifier operands only; no evaluation of getters or calls.",
+        "Self-comparison can be intentional, for example NaN detection; relational operators can invoke coercion. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-self-compare.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-030",
+      "name": "repeated-logical-operand",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "any",
+            "of": [
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "&&"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "||"
+                }
+              },
+              {
+                "op": "at",
+                "path": [
+                  "operator"
+                ],
+                "match": {
+                  "op": "eq",
+                  "value": "??"
+                }
+              }
+            ]
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "lhs",
+              "match": {
+                "op": "kind",
+                "is": "Identifier"
+              }
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "matchesCapture",
+              "name": "lhs"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Both operands reference the same identifier.",
+      "explanation": "The repeated operand may be redundant or conceal a mistaken variable name.",
+      "remediationSuggestion": "Inspect the intended operands before simplifying.",
+      "limitations": [
+        "Direct identifier operands only; no evaluation of getters or calls.",
+        "Self-comparison can be intentional, for example NaN detection; relational operators can invoke coercion. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constant-binary-expression.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-031",
+      "name": "self-assignment-identifier",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "AssignmentExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "operator"
+            ],
+            "match": {
+              "op": "eq",
+              "value": "="
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "lhs",
+              "match": {
+                "op": "kind",
+                "is": "Identifier"
+              }
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "matchesCapture",
+              "name": "lhs"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Identifier assigned to itself.",
+      "explanation": "The assignment may be redundant or conceal a wrong right-hand variable.",
+      "remediationSuggestion": "Review the intended value; do not remove without checking semantics.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-self-assign.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-032",
+      "name": "identical-conditional-branches",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ConditionalExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "consequent"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "branch",
+              "match": {
+                "op": "any",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "Identifier"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "StringLiteral"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "NumericLiteral"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "BooleanLiteral"
+                  },
+                  {
+                    "op": "kind",
+                    "is": "NullLiteral"
+                  }
+                ]
+              }
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "alternate"
+            ],
+            "match": {
+              "op": "matchesCapture",
+              "name": "branch"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Both conditional branches have identical simple syntax.",
+      "explanation": "The branches may be redundant or one branch may have been copied incorrectly.",
+      "remediationSuggestion": "Review both branches and preserve any effects of evaluating the condition.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-unneeded-ternary.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-033",
+      "name": "catch-direct-rethrow",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "CatchClause",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "param",
+              "value"
+            ],
+            "match": {
+              "op": "capture",
+              "as": "caught"
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "param"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "Identifier"
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "body"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "count",
+                  "path": [
+                    "stmts"
+                  ],
+                  "compare": "eq",
+                  "value": 1
+                },
+                {
+                  "op": "count",
+                  "path": [
+                    "stmts"
+                  ],
+                  "compare": "eq",
+                  "value": 1,
+                  "where": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "ThrowStatement"
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "argument"
+                        ],
+                        "match": {
+                          "op": "kind",
+                          "is": "Identifier"
+                        }
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "argument",
+                          "value"
+                        ],
+                        "match": {
+                          "op": "matchesCapture",
+                          "name": "caught"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Catch immediately rethrows the caught identifier.",
+      "explanation": "A catch that only rethrows its parameter may add no useful error handling.",
+      "remediationSuggestion": "Review whether the catch is needed for debugging or intentional control-flow documentation.",
+      "limitations": [
+        "Single throw statement with direct identifier catch parameter; no transformations or autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-useless-catch.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-034",
+      "name": "undocumented-empty-statement",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "EmptyStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "parent",
+            "match": {
+              "op": "kind",
+              "is": "BlockStatement"
+            }
+          },
+          {
+            "op": "not",
+            "of": {
+              "op": "hasComment",
+              "position": "any"
+            }
+          }
+        ]
+      },
+      "message": "Standalone empty statement inside a block.",
+      "explanation": "An isolated semicolon can be a leftover placeholder.",
+      "remediationSuggestion": "Check whether the empty statement is intentional.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-extra-semi.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-035",
+      "name": "undocumented-empty-if-body",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "IfStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "consequent"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "If branch has an undocumented empty body.",
+      "explanation": "An empty conditional branch may indicate unfinished logic.",
+      "remediationSuggestion": "Implement the intended branch or document why it is empty.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-036",
+      "name": "undocumented-empty-else-body",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "IfStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "alternate"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Else branch has an undocumented empty body.",
+      "explanation": "An empty else branch may be redundant or unfinished.",
+      "remediationSuggestion": "Remove or document it after checking intent.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-037",
+      "name": "empty-function-declaration",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "FunctionDeclaration",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Function body is empty and undocumented.",
+      "explanation": "Empty functions may be placeholders, but some callbacks deliberately do nothing.",
+      "remediationSuggestion": "Check the intended behavior; implement or document it.",
+      "limitations": [
+        "Empty block only; intentional no-op callbacks, hooks and interface implementations can be valid. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-function.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-038",
+      "name": "empty-arrow-function",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ArrowFunctionExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Function body is empty and undocumented.",
+      "explanation": "Empty functions may be placeholders, but some callbacks deliberately do nothing.",
+      "remediationSuggestion": "Check the intended behavior; implement or document it.",
+      "limitations": [
+        "Empty block only; intentional no-op callbacks, hooks and interface implementations can be valid. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-function.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-039",
+      "name": "empty-function-expression",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "FunctionExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Function body is empty and undocumented.",
+      "explanation": "Empty functions may be placeholders, but some callbacks deliberately do nothing.",
+      "remediationSuggestion": "Check the intended behavior; implement or document it.",
+      "limitations": [
+        "Empty block only; intentional no-op callbacks, hooks and interface implementations can be valid. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-function.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-040",
+      "name": "return-assignment",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ReturnStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "argument"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "AssignmentExpression"
+        },
+        "unwrapParens": true
+      },
+      "message": "Return expression contains an assignment.",
+      "explanation": "An assignment in a return can conceal state mutation or an accidental assignment.",
+      "remediationSuggestion": "Separate mutation from the returned value if appropriate.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-return-assign.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-041",
+      "name": "arrow-assignment-body",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ArrowFunctionExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "kind",
+          "is": "AssignmentExpression"
+        },
+        "unwrapParens": true
+      },
+      "message": "Concise arrow body returns an assignment.",
+      "explanation": "The callback returns an assignment value, which may be unintended.",
+      "remediationSuggestion": "Use an explicit block when the callback is intended only for mutation.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-return-assign.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-042",
+      "name": "redundant-boolean-cast-in-if",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "IfStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "test"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "UnaryExpression"
+            },
+            {
+              "op": "at",
+              "path": [
+                "operator"
+              ],
+              "match": {
+                "op": "eq",
+                "value": "!"
+              }
+            },
+            {
+              "op": "at",
+              "path": [
+                "argument"
+              ],
+              "match": {
+                "op": "all",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "UnaryExpression"
+                  },
+                  {
+                    "op": "at",
+                    "path": [
+                      "operator"
+                    ],
+                    "match": {
+                      "op": "eq",
+                      "value": "!"
+                    }
+                  }
+                ]
+              },
+              "unwrapParens": true
+            }
+          ]
+        },
+        "unwrapParens": true
+      },
+      "message": "If condition explicitly double-negates a value.",
+      "explanation": "If already applies truthiness conversion, so the double negation may be unnecessary.",
+      "remediationSuggestion": "Prefer the direct condition where readability is improved.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-extra-boolean-cast.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-043",
+      "name": "literal-false-while",
+      "category": "logic",
+      "severity": "warning",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "WhileStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "test"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BooleanLiteral"
+            },
+            {
+              "op": "at",
+              "path": [
+                "value"
+              ],
+              "match": {
+                "op": "eq",
+                "value": false
+              }
+            }
+          ]
+        },
+        "unwrapParens": true
+      },
+      "message": "While loop condition is literal false.",
+      "explanation": "The loop body cannot run with this literal condition.",
+      "remediationSuggestion": "Check for unfinished or intentionally disabled code.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constant-condition.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-044",
+      "name": "literal-string-concatenation",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "operator"
+            ],
+            "match": {
+              "op": "eq",
+              "value": "+"
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "StringLiteral"
+            },
+            "unwrapParens": true
+          },
+          {
+            "op": "at",
+            "path": [
+              "right"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "StringLiteral"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Adjacent string literals are concatenated.",
+      "explanation": "Static adjacent strings can often be represented more simply.",
+      "remediationSuggestion": "Combine only if readability and escaping remain appropriate.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-useless-concat.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-045",
+      "name": "unnecessary-computed-object-key",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ObjectExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "count",
+        "path": [
+          "properties"
+        ],
+        "compare": "gte",
+        "value": 1,
+        "where": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "KeyValueProperty"
+            },
+            {
+              "op": "at",
+              "path": [
+                "key"
+              ],
+              "match": {
+                "op": "kind",
+                "is": "Computed"
+              }
+            },
+            {
+              "op": "at",
+              "path": [
+                "key",
+                "expression"
+              ],
+              "match": {
+                "op": "all",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "StringLiteral"
+                  },
+                  {
+                    "op": "not",
+                    "of": {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "__proto__"
+                      }
+                    }
+                  }
+                ]
+              },
+              "unwrapParens": true
+            }
+          ]
+        }
+      },
+      "message": "Object property uses a computed string literal key.",
+      "explanation": "A computed literal key is often unnecessary; special keys such as __proto__ differ semantically.",
+      "remediationSuggestion": "Review whether the computed syntax is intentional.",
+      "limitations": [
+        "One finding per object with at least one direct computed string literal key; excludes __proto__ because its semantics differ.",
+        "Computed spelling can be intentional. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-useless-computed-key.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-046",
+      "name": "empty-static-block",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "StaticBlock",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "body"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "BlockStatement"
+            },
+            {
+              "op": "count",
+              "path": [
+                "stmts"
+              ],
+              "compare": "eq",
+              "value": 0
+            },
+            {
+              "op": "not",
+              "of": {
+                "op": "hasComment",
+                "position": "inside"
+              }
+            }
+          ]
+        }
+      },
+      "message": "Class static block is empty and undocumented.",
+      "explanation": "An empty static block may be unfinished initialization.",
+      "remediationSuggestion": "Check the intended initialization or document the empty block.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-empty-static-block.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "SECURITY-005",
+      "name": "direct-function-constructor",
+      "category": "security",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "NewExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "callee"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "Identifier"
+            },
+            {
+              "op": "at",
+              "path": [
+                "value"
+              ],
+              "match": {
+                "op": "eq",
+                "value": "Function"
+              }
+            }
+          ]
+        },
+        "unwrapParens": true
+      },
+      "message": "Possible dynamic Function constructor.",
+      "explanation": "The built-in Function constructor evaluates strings as code, but this identifier could be locally bound.",
+      "remediationSuggestion": "Confirm the callee identity and avoid dynamic code evaluation with untrusted inputs.",
+      "limitations": [
+        "Syntactic identifier match; does not resolve global Function or trace tainted input. Not proof of a security vulnerability."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-new-func.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-047",
+      "name": "direct-prototype-method-call",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "CallExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "callee"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "MemberExpression"
+            },
+            {
+              "op": "at",
+              "path": [
+                "property"
+              ],
+              "match": {
+                "op": "all",
+                "of": [
+                  {
+                    "op": "kind",
+                    "is": "Identifier"
+                  },
+                  {
+                    "op": "any",
+                    "of": [
+                      {
+                        "op": "at",
+                        "path": [
+                          "value"
+                        ],
+                        "match": {
+                          "op": "eq",
+                          "value": "hasOwnProperty"
+                        }
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "value"
+                        ],
+                        "match": {
+                          "op": "eq",
+                          "value": "isPrototypeOf"
+                        }
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "value"
+                        ],
+                        "match": {
+                          "op": "eq",
+                          "value": "propertyIsEnumerable"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "unwrapParens": true
+      },
+      "message": "Direct call to an Object.prototype-style method.",
+      "explanation": "Objects can override these methods or lack Object.prototype entirely.",
+      "remediationSuggestion": "If this is a built-in method, consider Object.hasOwn or an explicit prototype call as appropriate.",
+      "limitations": [
+        "Direct noncomputed member name only. Custom implementations may be correct. No autofix."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-prototype-builtins.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "LOGIC-048",
+      "name": "constructor-return-value",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "js",
+        "jsx",
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "ReturnStatement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "parent",
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "BlockStatement"
+                },
+                {
+                  "op": "parent",
+                  "match": {
+                    "op": "kind",
+                    "is": "Constructor"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "not",
+            "of": {
+              "op": "at",
+              "path": [
+                "argument"
+              ],
+              "match": {
+                "op": "eq",
+                "value": null
+              }
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "argument"
+            ],
+            "match": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "kind",
+                  "is": "ObjectExpression"
+                },
+                {
+                  "op": "kind",
+                  "is": "ArrayExpression"
+                },
+                {
+                  "op": "kind",
+                  "is": "NumericLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "StringLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "BooleanLiteral"
+                },
+                {
+                  "op": "kind",
+                  "is": "NullLiteral"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Constructor directly returns an explicit value.",
+      "explanation": "Returning a value from a constructor can replace the created object or be ignored, depending on the value and class.",
+      "remediationSuggestion": "Check whether construction is intended to return another object.",
+      "limitations": [
+        "Direct statement in class constructor body only. Factory-like constructors may intentionally return objects."
+      ],
+      "references": [
+        "ESLINT:lib/rules/no-constructor-return.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "TS-011",
+      "name": "non-null-before-nullish",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "BinaryExpression",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "operator"
+            ],
+            "match": {
+              "op": "eq",
+              "value": "??"
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "left"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "TsNonNullExpression"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Non-null assertion precedes a nullish fallback.",
+      "explanation": "The assertion claims a non-null value, while the fallback handles nullish values.",
+      "remediationSuggestion": "Review whether the non-null assertion is needed.",
+      "limitations": [
+        "Narrow syntactic candidate; contextual review is required. No automatic fix."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-non-null-asserted-nullish-coalescing.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-012",
+      "name": "boxed-primitive-type-reference",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "TsTypeReference",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "at",
+        "path": [
+          "typeName"
+        ],
+        "match": {
+          "op": "all",
+          "of": [
+            {
+              "op": "kind",
+              "is": "Identifier"
+            },
+            {
+              "op": "any",
+              "of": [
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "String"
+                  }
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "Number"
+                  }
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "Boolean"
+                  }
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "Symbol"
+                  }
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "BigInt"
+                  }
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "eq",
+                    "value": "Object"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "message": "Possible boxed primitive type used in a type annotation.",
+      "explanation": "Built-in boxed types are usually less appropriate than primitive types, but the name may refer to a custom type.",
+      "remediationSuggestion": "Confirm the referenced type and use the primitive or a specific object type when appropriate.",
+      "limitations": [
+        "Direct unqualified type-name match only; local type aliases may shadow these names. No type checker."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-wrapper-object-types.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-013",
+      "name": "literal-number-annotation",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "VariableDeclarator",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "id"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "typeAnnotation",
+                    "typeAnnotation"
+                  ],
+                  "match": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "TsKeywordType"
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "kind"
+                        ],
+                        "match": {
+                          "op": "eq",
+                          "value": "number"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "init"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "NumericLiteral"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Explicit number annotation on a directly initialized literal.",
+      "explanation": "TypeScript can often infer this type; the explicit annotation may nevertheless document a public contract or preserve widening.",
+      "remediationSuggestion": "Review whether the annotation adds useful intent.",
+      "limitations": [
+        "Only direct literal initializers; explicit annotations can deliberately affect widening, exported APIs and documentation. No autofix."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-inferrable-types.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-014",
+      "name": "literal-string-annotation",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "VariableDeclarator",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "id"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "typeAnnotation",
+                    "typeAnnotation"
+                  ],
+                  "match": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "TsKeywordType"
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "kind"
+                        ],
+                        "match": {
+                          "op": "eq",
+                          "value": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "init"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "StringLiteral"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Explicit string annotation on a directly initialized literal.",
+      "explanation": "TypeScript can often infer this type; the explicit annotation may nevertheless document a public contract or preserve widening.",
+      "remediationSuggestion": "Review whether the annotation adds useful intent.",
+      "limitations": [
+        "Only direct literal initializers; explicit annotations can deliberately affect widening, exported APIs and documentation. No autofix."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-inferrable-types.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "TS-015",
+      "name": "literal-boolean-annotation",
+      "category": "logic",
+      "severity": "info",
+      "languages": [
+        "ts",
+        "tsx"
+      ],
+      "entryKind": "VariableDeclarator",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "id"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "typeAnnotation",
+                    "typeAnnotation"
+                  ],
+                  "match": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "TsKeywordType"
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "kind"
+                        ],
+                        "match": {
+                          "op": "eq",
+                          "value": "boolean"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "at",
+            "path": [
+              "init"
+            ],
+            "match": {
+              "op": "kind",
+              "is": "BooleanLiteral"
+            },
+            "unwrapParens": true
+          }
+        ]
+      },
+      "message": "Explicit boolean annotation on a directly initialized literal.",
+      "explanation": "TypeScript can often infer this type; the explicit annotation may nevertheless document a public contract or preserve widening.",
+      "remediationSuggestion": "Review whether the annotation adds useful intent.",
+      "limitations": [
+        "Only direct literal initializers; explicit annotations can deliberately affect widening, exported APIs and documentation. No autofix."
+      ],
+      "references": [
+        "TS_ESLINT:packages/eslint-plugin/src/rules/no-inferrable-types.ts"
+      ],
+      "autofix": false,
+      "excludeDeclarationFiles": true
+    },
+    {
+      "id": "REACT-008",
+      "name": "jsx-dangerous-html-with-children",
+      "category": "component",
+      "severity": "info",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXElement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "opening"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "at",
+                  "path": [
+                    "name"
+                  ],
+                  "match": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "Identifier"
+                      },
+                      {
+                        "op": "any",
+                        "of": [
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "div"
+                            }
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "span"
+                            }
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "section"
+                            }
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "article"
+                            }
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "p"
+                            }
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "main"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "count",
+                  "path": [
+                    "attributes"
+                  ],
+                  "compare": "gte",
+                  "value": 1,
+                  "where": {
+                    "op": "all",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "JSXAttribute"
+                      },
+                      {
+                        "op": "at",
+                        "path": [
+                          "name"
+                        ],
+                        "match": {
+                          "op": "all",
+                          "of": [
+                            {
+                              "op": "kind",
+                              "is": "Identifier"
+                            },
+                            {
+                              "op": "at",
+                              "path": [
+                                "value"
+                              ],
+                              "match": {
+                                "op": "eq",
+                                "value": "dangerouslySetInnerHTML"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "op": "count",
+            "path": [
+              "children"
+            ],
+            "compare": "gte",
+            "value": 1,
+            "where": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "any",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "JSXElement"
+                    },
+                    {
+                      "op": "kind",
+                      "is": "JSXFragment"
+                    }
+                  ]
+                },
+                {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "JSXExpressionContainer"
+                    },
+                    {
+                      "op": "not",
+                      "of": {
+                        "op": "at",
+                        "path": [
+                          "expression"
+                        ],
+                        "match": {
+                          "op": "kind",
+                          "is": "JSXEmptyExpression"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "JSX element combines dangerouslySetInnerHTML with explicit children.",
+      "explanation": "React DOM elements cannot render both raw HTML and normal children together; custom components may differ.",
+      "remediationSuggestion": "Choose one content mechanism and confirm the component contract.",
+      "limitations": [
+        "Only non-text child AST nodes. JSX comments can form expression containers; custom components may have different contracts. No autofix."
+      ],
+      "references": [
+        "REACT:lib/rules/no-danger-with-children.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "REACT-009",
+      "name": "void-dom-element-with-element-child",
+      "category": "component",
+      "severity": "warning",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXElement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "opening",
+              "name"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "any",
+                  "of": [
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "img"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "input"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "br"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "hr"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "area"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "base"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "col"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "embed"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "link"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "meta"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "param"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "source"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "track"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "wbr"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "count",
+            "path": [
+              "children"
+            ],
+            "compare": "gte",
+            "value": 1,
+            "where": {
+              "op": "any",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "JSXElement"
+                },
+                {
+                  "op": "kind",
+                  "is": "JSXFragment"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Void HTML element contains a JSX element child.",
+      "explanation": "HTML void elements do not accept children.",
+      "remediationSuggestion": "Use a self-closing void element or a suitable container.",
+      "limitations": [
+        "Intrinsic void tags with explicit element or fragment children only; no text/prop analysis."
+      ],
+      "references": [
+        "REACT:lib/rules/void-dom-elements-no-children.js"
+      ],
+      "autofix": false
+    },
+    {
+      "id": "REACT-010",
+      "name": "void-dom-element-children-prop",
+      "category": "component",
+      "severity": "warning",
+      "languages": [
+        "jsx",
+        "tsx"
+      ],
+      "entryKind": "JSXOpeningElement",
+      "requires": [
+        "ast"
+      ],
+      "status": "experimental",
+      "defaultEnabled": false,
+      "migration": "new-proposed",
+      "match": {
+        "op": "all",
+        "of": [
+          {
+            "op": "at",
+            "path": [
+              "name"
+            ],
+            "match": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "kind",
+                  "is": "Identifier"
+                },
+                {
+                  "op": "any",
+                  "of": [
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "img"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "input"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "br"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "hr"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "area"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "base"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "col"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "embed"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "link"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "meta"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "param"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "source"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "track"
+                      }
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "value"
+                      ],
+                      "match": {
+                        "op": "eq",
+                        "value": "wbr"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "count",
+            "path": [
+              "attributes"
+            ],
+            "compare": "gte",
+            "value": 1,
+            "where": {
+              "op": "all",
+              "of": [
+                {
+                  "op": "all",
+                  "of": [
+                    {
+                      "op": "kind",
+                      "is": "JSXAttribute"
+                    },
+                    {
+                      "op": "at",
+                      "path": [
+                        "name"
+                      ],
+                      "match": {
+                        "op": "all",
+                        "of": [
+                          {
+                            "op": "kind",
+                            "is": "Identifier"
+                          },
+                          {
+                            "op": "at",
+                            "path": [
+                              "value"
+                            ],
+                            "match": {
+                              "op": "eq",
+                              "value": "children"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "op": "at",
+                  "path": [
+                    "value"
+                  ],
+                  "match": {
+                    "op": "any",
+                    "of": [
+                      {
+                        "op": "kind",
+                        "is": "StringLiteral"
+                      },
+                      {
+                        "op": "kind",
+                        "is": "JSXElement"
+                      },
+                      {
+                        "op": "kind",
+                        "is": "JSXFragment"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "message": "Void HTML element receives an explicit children prop.",
+      "explanation": "Void elements do not accept child content.",
+      "remediationSuggestion": "Remove or relocate the child content after checking intent.",
+      "limitations": [
+        "Only direct string or JSX child attribute values; expression containers omitted."
+      ],
+      "references": [
+        "REACT:lib/rules/void-dom-elements-no-children.js"
+      ],
+      "autofix": false
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
 import type { SlopIssue, TextEdit } from '@anti-slop/shared';
+import { executeLocalCommand } from '../validation/runner';
+import { supportsDeterministicAst } from '../ast/parser';
 
 export interface FixApplicationResult {
   filesModified: number;
@@ -10,6 +11,15 @@ export interface FixApplicationResult {
   verified?: boolean;
   rolledBack?: boolean;
   verificationError?: string;
+}
+
+function splitsSurrogatePair(source: string, index: number): boolean {
+  if (index <= 0 || index >= source.length) {
+    return false;
+  }
+  const prev = source.charCodeAt(index - 1);
+  const curr = source.charCodeAt(index);
+  return prev >= 0xd800 && prev <= 0xdbff && curr >= 0xdc00 && curr <= 0xdfff;
 }
 
 /**
@@ -25,7 +35,14 @@ export function applyEditsToSource(
   }
 
   const valid = edits.filter(
-    (e) => e.start >= 0 && e.end >= e.start && e.end <= source.length
+    (e) =>
+      Number.isSafeInteger(e.start) &&
+      Number.isSafeInteger(e.end) &&
+      e.start >= 0 &&
+      e.end >= e.start &&
+      e.end <= source.length &&
+      !splitsSurrogatePair(source, e.start) &&
+      !splitsSurrogatePair(source, e.end)
   );
 
   const ascending = [...valid].sort((a, b) =>
@@ -84,6 +101,11 @@ export function applyFixesToWorkspace(
       : path.resolve(baseDir, relativeFile);
 
     if (!fs.existsSync(absPath)) continue;
+    if (!supportsDeterministicAst(absPath)) {
+      throw new Error(
+        `Deterministic fixes only support JavaScript/TypeScript source files; refusing to modify "${relativeFile}".`
+      );
+    }
 
     const original = fs.readFileSync(absPath, 'utf-8');
     const { updatedSource, appliedCount } = applyEditsToSource(original, edits);
@@ -99,20 +121,24 @@ export function applyFixesToWorkspace(
 
   if (filesModified > 0 && verifyCommands.length > 0) {
     for (const cmd of verifyCommands) {
-      try {
-        execSync(cmd, { cwd: baseDir, stdio: 'pipe' });
-      } catch (err: any) {
+      const verifyResult = executeLocalCommand(cmd, { cwd: baseDir });
+      if (!verifyResult.passed) {
         // Verification failed -> roll back all modified files atomically
         for (const [absPath, originalContent] of backups.entries()) {
           fs.writeFileSync(absPath, originalContent, 'utf-8');
         }
+        const detail =
+          verifyResult.spawnError ||
+          verifyResult.stderr.trim() ||
+          verifyResult.stdout.trim() ||
+          `Command exited with code ${String(verifyResult.exitCode)}`;
         return {
           filesModified: 0,
           fixesApplied: 0,
           modifiedFiles: [],
           verified: false,
           rolledBack: true,
-          verificationError: `Verification command "${cmd}" failed: ${err?.message || err}`,
+          verificationError: `Verification command "${cmd}" failed: ${detail}`,
         };
       }
     }

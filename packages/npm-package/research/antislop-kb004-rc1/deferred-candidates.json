@@ -1,0 +1,37 @@
+{
+  "note": "Not part of the executable pack. Defer until concrete product need, not a prerequisite for release.",
+  "candidates": [
+    {
+      "name": "full unused/write-only and shadowing analysis",
+      "reason": "Requires richer binding semantics, type/value namespaces and control-flow; current candidates advisory."
+    },
+    {
+      "name": "floating promises and redundant null checks",
+      "reason": "Require type checker and possibly control-flow."
+    },
+    {
+      "name": "path traversal and injection",
+      "reason": "Require sink and taint analysis; no security proof from syntax alone."
+    },
+    {
+      "name": "missing or unstable JSX keys",
+      "reason": "Requires accurate callback-return and binding semantics."
+    },
+    {
+      "name": "sequence expressions and block scope misuse",
+      "reason": "Requires more accurate context, tokens or control-flow."
+    },
+    {
+      "name": "incorrect algorithm or missing features",
+      "reason": "Requires specification and test/semantic validation."
+    }
+  ],
+  "quarantinedRuleIds": [
+    "LOGIC-031",
+    "LOGIC-034",
+    "LOGIC-037",
+    "LOGIC-038",
+    "LOGIC-039",
+    "LOGIC-048"
+  ]
+}

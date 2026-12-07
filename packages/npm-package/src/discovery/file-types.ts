@@ -103,6 +103,55 @@ export class FileTypeRegistry {
   }
 }
 
+export const AI_LANGUAGE_FILE_TYPES: FileTypeDefinition[] = [
+  { extension: '.py', category: 'unknown', label: 'Python' },
+  { extension: '.pyi', category: 'unknown', label: 'Python Stub' },
+  { extension: '.pyw', category: 'unknown', label: 'Python GUI' },
+  { extension: '.c', category: 'unknown', label: 'C' },
+  { extension: '.h', category: 'unknown', label: 'C/C++ Header' },
+  { extension: '.cc', category: 'unknown', label: 'C++' },
+  { extension: '.cpp', category: 'unknown', label: 'C++' },
+  { extension: '.cxx', category: 'unknown', label: 'C++' },
+  { extension: '.hh', category: 'unknown', label: 'C++ Header' },
+  { extension: '.hpp', category: 'unknown', label: 'C++ Header' },
+  { extension: '.hxx', category: 'unknown', label: 'C++ Header' },
+  { extension: '.java', category: 'unknown', label: 'Java' },
+  { extension: '.go', category: 'unknown', label: 'Go' },
+  { extension: '.rs', category: 'unknown', label: 'Rust' },
+];
+
+export const UNSUPPORTED_SOURCE_FILE_TYPES: FileTypeDefinition[] = [
+  { extension: '.rb', category: 'unknown', label: 'Ruby (unsupported)' },
+  { extension: '.php', category: 'unknown', label: 'PHP (unsupported)' },
+  { extension: '.swift', category: 'unknown', label: 'Swift (unsupported)' },
+  { extension: '.kt', category: 'unknown', label: 'Kotlin (unsupported)' },
+  { extension: '.kts', category: 'unknown', label: 'Kotlin Script (unsupported)' },
+  { extension: '.cs', category: 'unknown', label: 'C# (unsupported)' },
+  { extension: '.scala', category: 'unknown', label: 'Scala (unsupported)' },
+  { extension: '.dart', category: 'unknown', label: 'Dart (unsupported)' },
+  { extension: '.lua', category: 'unknown', label: 'Lua (unsupported)' },
+  { extension: '.pl', category: 'unknown', label: 'Perl (unsupported)' },
+  { extension: '.sh', category: 'unknown', label: 'Shell (unsupported)' },
+  { extension: '.sql', category: 'unknown', label: 'SQL (unsupported)' },
+  { extension: '.ex', category: 'unknown', label: 'Elixir (unsupported)' },
+  { extension: '.exs', category: 'unknown', label: 'Elixir Script (unsupported)' },
+];
+
+export const cliFileTypeRegistry = new FileTypeRegistry([
+  ...DEFAULT_FILE_TYPES,
+  ...AI_LANGUAGE_FILE_TYPES,
+  ...UNSUPPORTED_SOURCE_FILE_TYPES,
+]);
+
+export const AI_ANALYZABLE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ...DEFAULT_FILE_TYPES.map((definition) => definition.extension),
+  ...AI_LANGUAGE_FILE_TYPES.map((definition) => definition.extension),
+]);
+
+export const DETERMINISTIC_AST_EXTENSIONS: ReadonlySet<string> = new Set([
+  '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts',
+]);
+
 /**
  * Default shared singleton registry instance.
  */

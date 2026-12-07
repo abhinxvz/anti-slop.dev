@@ -38,7 +38,7 @@ describe('discoverFiles', () => {
     const rootPath = path.resolve(__dirname, '..');
     const result = await discoverFiles({
       targetPath: rootPath,
-      ignorePatterns: ['dist/**', 'node_modules/**'],
+      ignorePatterns: ['dist/**', 'node_modules/**', 'research/raw/**'],
     });
 
     expect(result.totalCount).toBeGreaterThan(0);

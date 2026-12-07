@@ -1,0 +1,33 @@
+{
+  "note": "Paper findings motivate priorities; exact patterns are independently authored using the uploaded lint rule sources. Counts are dataset statistics, not universal prevalence.",
+  "papers": [
+    {
+      "file": "Debt_Behind_the_AI_Boom.pdf",
+      "sha256": "f5c55f9fcc232a707dd6247abe2ba0cedea68c2a3b605fce2d1fa0c9d32eaf45",
+      "observedTerms": [
+        "Unused variables or parameters",
+        "Unused argument",
+        "Shadowed outer variable"
+      ],
+      "relatedRules": [
+        "ARTIFACT-007",
+        "ARTIFACT-008",
+        "ARTIFACT-009",
+        "ARTIFACT-010",
+        "LOGIC-026",
+        "LOGIC-027"
+      ]
+    },
+    {
+      "file": "AI-Generated_Code_Issues_Taxonomy.pdf",
+      "sha256": "d380c3b8d648d693e22abe9acc04aab39e472f2f9f27e1537dac264e2b44b097",
+      "observedCategories": [
+        "Functional correctness",
+        "Maintainability & readability",
+        "Build / compilation / static errors"
+      ],
+      "note": "Motivates separating slop candidates from compiler diagnostics; not evidence of a specific rule accuracy."
+    }
+  ],
+  "sourceReferences": "source-references.json records exact source file hashes for rule concepts."
+}

@@ -1,0 +1,4 @@
+# AntiSlop rule kit v0.2.0
+Experimental shadow-only revision of v0.1 following ENGINE-001. Keep original kit unchanged. Use this directory as the implementation contract after baseline stabilization. Ten rules, eight operators, ordered duplicate projections, per-rule declaration-file exclusion. No production fixes or activation.
+
+Run `python validate.py` (requires jsonschema) and `python replay.py` for reference checks. Saved SWC AST replay is not a fresh SWC run. The 63 extended records are regression observations, not independently labeled ground truth; seven expected counts deliberately changed. Full runtime limits, exact source spans, JS numeric coercion, language mapping, comments, legacy parity and performance remain production work. See OPERATOR-SPEC.md, migration.json and deferred-candidates.json.
